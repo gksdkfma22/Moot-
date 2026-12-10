@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MOOT 모바일 미리보기</title>
+<meta name="claude:search" content="MOOT(무트)는 천안·아산 학부모가 익명으로 학교 정보를 묻고 나누는 커뮤니티의 미리보기입니다. 학교 찾기, 학교별 개요·게시판·리뷰·통학 정보, 천안·아산 학부모 광장, 게시글과 익명 댓글, 학부모 리뷰 작성, 알림, 학교 인증 흐름을 예시 데이터로 눌러볼 수 있습니다. 네이비와 흰 카드의 깔끔한 앱 화면이며, PC에서는 왼쪽 메뉴와 오른쪽 정보 패널이 있는 대시보드형 레이아웃으로 보입니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* VOICE calm, trustworthy community app for parents (follows the person's MOOT design)
+   IDEA a school notice board seen through a phone: navy masthead, white cards, red count pills
+   PICTURE the working app; school pages open on a drawn school building, PC home on parents talking under speech bubbles
+   COLOUR navy #1f3a70 masthead and actions, white cards on cool grey, red pills for counts, green for verified
+   TYPE Pretendard 800 for the MOOT wordmark and titles, Pretendard 400-600 for text
+   LAYOUT phone: one column with bottom tabs; PC (1024+): top bar, left menu, centre content, right panel */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f9,#0d1120);--card:light-dark(#ffffff,#161b2e);--ink:light-dark(#1b2236,#e8ebf4);--mute:light-dark(#6b7385,#9aa3b8);--line:light-dark(#e7eaf1,#262d44);--navy:#1f3a70;--navyInk:light-dark(#1f3a70,#a9bdff);--navySoft:light-dark(#eef2fa,#1c2540);--red:light-dark(#e5484d,#ff8a8d);--redBg:light-dark(#fdeeee,#3a1d24);--green:light-dark(#1b8a4c,#5fd69a);--greenBg:light-dark(#e7f6ee,#15301f);--star:#f5b400}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid #7da2ff;outline-offset:2px}
+svg{flex:none}
+.pv{background:#ffe9a8;color:#4a3800;font-size:13px;padding:6px 16px;display:flex;justify-content:space-between;gap:8px}
+.pv a{text-decoration:underline;white-space:nowrap}
+.dtop,.dside,.drail{display:none}
+#view{max-width:480px;margin:0 auto;min-height:100vh;background:var(--bg);padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+.wm{font-weight:900;letter-spacing:.06em;line-height:1}
+.mhero{background:var(--navy);color:#fff;padding:14px 20px 74px;text-align:center;position:relative;border-radius:0 0 22px 22px}
+.mhero .bell{position:absolute;right:12px;top:10px}
+.mhero .wm{font-size:52px;margin:34px 0 10px}
+.mhero p{margin:0 0 22px;color:#d6def0}
+.sbox{display:flex;align-items:center;gap:8px;background:#fff;color:#1b2236;border-radius:12px;padding:0 6px 0 14px;height:50px;border:1px solid #e3e7ef}
+.sbox input{border:0;outline:0;flex:1;font-size:16px;background:transparent;color:#1b2236;height:100%}
+.sbox button{border:0;background:none;width:40px;height:40px;display:grid;place-items:center;border-radius:10px}
+.sbox.dark button{background:var(--navy)}
+.ib{width:44px;height:44px;border:0;background:none;border-radius:12px;display:grid;place-items:center;color:inherit;position:relative}
+.ib:hover{background:color-mix(in srgb,currentColor 8%,transparent)}
+.dot{position:absolute;top:10px;right:10px;width:8px;height:8px;border-radius:4px;background:var(--red)}
+.card{background:var(--card);border-radius:16px;padding:16px;margin:12px 14px;box-shadow:0 1px 2px #1b22360d,0 4px 16px #1b22360a}
+.card.lift{margin-top:-56px;position:relative}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px}
+.ch h3{margin:0;font-size:16px;font-weight:700}
+.ch a,.ch .more{font-size:13px;color:var(--navyInk);font-weight:500}
+.srow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.srow:first-of-type{border-top:0}
+.srow b{display:block;font-size:15px}
+.srow small{color:var(--mute);font-size:12px}
+.prow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.prow:first-of-type{border-top:0}
+.prow .t{flex:1;min-width:0}
+.prow b{display:block;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow small{color:var(--mute);font-size:12px}
+.pill{flex:none;min-width:30px;height:22px;padding:0 8px;border-radius:11px;background:var(--redBg);color:var(--red);font-size:12px;font-weight:700;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.pill.wait{background:var(--navySoft);color:var(--navyInk)}
+.mh{position:sticky;top:0;z-index:15;background:var(--card);display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;min-height:56px;padding:0 6px;border-bottom:1px solid var(--line)}
+.mh h1{margin:0;font-size:17px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mh .r{display:flex;justify-content:flex-end;min-width:48px}
+.utabs{display:flex;background:var(--card);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;position:sticky;top:56px;z-index:14}
+.utabs a,.utabs button{flex:1 0 auto;text-align:center;padding:13px 14px;font-size:15px;color:var(--mute);border:0;background:none;border-bottom:2.5px solid transparent;white-space:nowrap}
+.utabs .on{color:var(--ink);font-weight:700;border-color:var(--navyInk)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 14px 4px;scrollbar-width:none}
+.chip{flex:none;height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:var(--card);font-size:14px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--navySoft);border-color:var(--navyInk);color:var(--navyInk);font-weight:700}
+.sel{flex:none;height:36px;border-radius:18px;border:1px solid var(--line);background:var(--card);padding:0 30px 0 14px;font-size:14px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 15px) 16px,calc(100% - 10px) 16px;background-size:5px 5px;background-repeat:no-repeat}
+.scard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start;background:var(--card);border-radius:16px;padding:14px;margin:10px 14px;box-shadow:0 1px 2px #1b22360d}
+.scard h3{margin:0;font-size:16px}
+.scard small{color:var(--mute);font-size:12px}
+.nums{display:flex;gap:14px;font-size:13px;color:var(--mute);margin-top:6px;flex-wrap:wrap}
+.nums .n{color:var(--red)}
+.star{color:var(--star)}
+.heart{border:0;background:none;width:40px;height:40px;display:grid;place-items:center;color:var(--mute);border-radius:10px}
+.heart.on{color:var(--red)}
+.hint{font-size:13px;color:var(--mute)}
+.lbl{padding:12px 16px 0;margin:0;font-size:14px;color:var(--mute)}
+.fig{position:relative;height:200px;overflow:hidden;background:#dfe8f4}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.ov{background:var(--card);padding:16px}
+.ov h2{margin:4px 0 2px;font-size:24px;font-weight:800;letter-spacing:-.02em}
+.tagr{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tg{font-size:12px;padding:3px 9px;border-radius:7px;background:var(--navySoft);color:var(--navyInk);font-weight:600;white-space:nowrap}
+.tg.g{background:var(--greenBg);color:var(--green)}
+.tg.r{background:var(--redBg);color:var(--red)}
+.tg.op{background:var(--navy);color:#fff}
+.stats3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;border:1px solid var(--line);border-radius:12px;padding:12px 0;margin-top:12px}
+.stats3 div+div{border-left:1px solid var(--line)}
+.stats3 small{display:block;color:var(--mute);font-size:12px}
+.stats3 b{font-size:16px;font-variant-numeric:tabular-nums}
+.score{display:flex;align-items:baseline;gap:8px;margin:4px 0 14px}
+.score .big{font-size:30px;font-weight:800;letter-spacing:-.02em}
+.score .of{color:var(--mute);font-size:14px}
+.score .cnt{margin-left:auto;color:var(--mute);font-size:13px}
+.bars{display:grid;gap:12px}
+.bar{display:grid;grid-template-columns:7.2em minmax(0,1fr) 2.2em;gap:12px;align-items:center;font-size:14px}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.trk{height:6px;border-radius:3px;background:var(--navySoft);overflow:hidden}
+.trk i{display:block;height:100%;background:var(--navyInk);border-radius:3px}
+.btn{height:48px;border:0;border-radius:12px;background:var(--navy);color:#fff;font-weight:700;padding:0 18px;font-size:15px;white-space:nowrap;display:inline-grid;place-items:center}
+.btn.w{width:100%;display:grid}
+.btn.s{height:38px;border-radius:10px;font-size:14px;padding:0 14px}
+.btn.g{background:var(--navySoft);color:var(--navyInk)}
+.btn.l{background:var(--card);color:var(--navy);border:1px solid #fff}
+.fab{position:fixed;bottom:calc(92px + env(safe-area-inset-bottom,0px));right:max(18px,calc(50% - 222px));z-index:20;width:56px;height:56px;border-radius:28px;background:var(--navy);color:#fff;border:0;display:grid;place-items:center;box-shadow:0 8px 22px #1f3a7055}
+.pin{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:12px 14px;margin:10px 14px;box-shadow:0 1px 2px #1b22360d}
+.pin b{display:block;font-size:15px}
+.pin small{color:var(--mute);font-size:12px}
+.list{background:var(--card);margin:10px 0 0}
+.lrow{display:flex;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.lrow .t{flex:1;min-width:0}
+.lrow b{display:block;font-weight:600;font-size:15px;line-height:1.4}
+.lrow small{color:var(--mute);font-size:12px}
+.q{color:var(--navyInk);font-weight:800}
+.done{color:var(--green);font-weight:600}
+.art{background:var(--card);padding:16px}
+.art h2{font-size:20px;line-height:1.4;margin:10px 0 14px}
+.who{display:flex;align-items:center;gap:10px}
+.av{width:36px;height:36px;border-radius:18px;background:var(--navySoft);display:grid;place-items:center;flex:none}
+.who b{font-size:14px;display:block}
+.who small{color:var(--mute);font-size:12px}
+.body{white-space:pre-wrap;margin:16px 0;font-size:15px;line-height:1.7}
+.acts{display:flex;align-items:center;gap:16px;padding-top:12px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+.acts button{border:0;background:none;display:inline-flex;align-items:center;gap:6px;padding:8px 2px;min-height:40px;color:inherit}
+.acts .on{color:var(--red)}
+.acts .sp{flex:1}
+.cms{background:var(--card);margin-top:10px;padding:4px 16px 8px}
+.cms h3{font-size:15px;margin:12px 0 4px}
+.cm{display:flex;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.cm .t{flex:1}
+.cm p{margin:4px 0 6px;white-space:pre-wrap;font-size:14px}
+.cm .mt{display:flex;gap:12px;align-items:center;font-size:12px;color:var(--mute)}
+.cm .mt button{border:0;background:none;color:inherit;display:inline-flex;gap:4px;align-items:center;padding:6px 0;font-size:12px}
+.cm .mt .on{color:var(--navyInk);font-weight:700}
+.best{background:var(--navySoft);border-radius:12px;padding:10px 12px;margin:10px 0}
+.best .tg{margin-bottom:4px;display:inline-block}
+.cin{display:flex;gap:8px;align-items:center;padding:10px 14px;background:var(--card);border-top:1px solid var(--line);position:sticky;bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+.cin input{flex:1;height:44px;border-radius:22px;border:0;background:var(--bg);padding:0 16px;font-size:16px}
+.rv{background:var(--card);padding:14px 16px;border-bottom:1px solid var(--line)}
+.rv p{margin:8px 0;font-size:14px}
+.rv dl{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:4px 8px;margin:6px 0;font-size:14px}
+.rv dt{font-weight:700;color:var(--mute)}
+.rv dd{margin:0}
+.tab{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);z-index:30;padding-bottom:env(safe-area-inset-bottom,0px)}
+.tab a{height:62px;display:grid;place-items:center;align-content:center;gap:3px;font-size:11px;color:var(--mute);position:relative}
+.tab a.on{color:var(--navyInk);font-weight:700}
+.tab .dot{top:8px;right:calc(50% - 16px)}
+.f{display:grid;gap:6px;margin:0 0 16px}
+.f>label,.lab{font-size:14px;font-weight:600}
+.f input,.f select,.f textarea{border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:16px;background:var(--card);min-height:48px;width:100%}
+.f textarea{min-height:160px;resize:vertical}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:14px}
+.seg button.on{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:700}
+.err{font-size:14px;color:var(--red);margin:0 0 10px}
+.warn{border-radius:12px;padding:12px 14px;background:var(--redBg);margin:0 0 14px;font-size:14px}
+.empty{color:var(--mute);text-align:center;padding:32px 16px;margin:0}
+.steps{display:flex;gap:6px;margin:10px 0 0}
+.steps span{flex:1;text-align:center;font-size:13px;padding:8px 0;border-radius:10px;background:var(--navySoft);color:var(--mute)}
+.steps span.on{background:var(--navy);color:#fff;font-weight:700}
+.steps span.no{background:var(--red);color:#fff;font-weight:700}
+.acc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.acc button{height:42px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:13px}
+.acc button.on{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:700}
+.stars{display:flex;gap:2px}
+.stars button{width:40px;height:40px;border:0;background:none;font-size:26px;color:var(--line);padding:0}
+.stars button.on{color:var(--star)}
+.choice{margin-bottom:12px;font-size:14px}.choice>span{display:block;margin-bottom:6px;font-weight:600}
+.choice .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.choice .seg button{height:38px;padding:0 4px;font-size:13px}
+.tagpick{display:flex;flex-wrap:wrap;gap:6px}
+.tagpick button{height:34px;border-radius:17px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:13px}
+.tagpick button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.sugg{border:1px solid var(--line);border-radius:12px;margin-top:4px;overflow:hidden}
+.sugg button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:var(--card);padding:10px 12px}
+details.more2{border:1px solid var(--line);border-radius:12px;padding:0 12px;margin-bottom:14px}
+details.more2 summary{min-height:46px;display:flex;align-items:center;font-weight:600;font-size:14px;cursor:pointer}
+dialog{border:0;padding:0;margin:auto auto 0;width:min(480px,100%);max-width:100%;border-radius:20px 20px 0 0;background:var(--card);color:var(--ink);max-height:88vh}
+dialog::backdrop{background:#0b1430a6}
+.sh{padding:10px 18px calc(20px + env(safe-area-inset-bottom,0px));overflow:auto}
+.sh::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.sh h3{font-size:19px;margin:0 0 6px}
+.sh .sub{color:var(--mute);margin:0 0 16px;font-size:14px}
+.opt{display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid var(--line);font-size:15px}
+.opt input{width:20px;height:20px;accent-color:var(--navy)}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#1b2236;color:#fff;padding:12px 16px;border-radius:12px;font-size:14px;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s;width:max-content;max-width:min(440px,calc(100vw - 32px))}
+.toast.on{opacity:1}
+.al{display:flex;gap:12px;padding:14px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.al.new{background:color-mix(in srgb,var(--navySoft) 70%,var(--card))}
+.al small{color:var(--mute);font-size:12px;display:block}
+.d-only{display:none}
+.guidecard{background:linear-gradient(160deg,var(--navySoft),var(--card));}
+@media(min-width:1024px){
+ body{background:var(--bg)}
+ .tab,.fab.m{display:none}
+ .m-only{display:none!important}
+ .d-only{display:block}
+ .shell{display:grid;grid-template-columns:232px minmax(0,1fr) 300px;grid-template-rows:auto 1fr;max-width:1400px;margin:0 auto;min-height:100vh}
+ .dtop{display:flex;grid-column:1/-1;align-items:center;gap:20px;padding:12px 28px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40}
+ .dtop .wm{font-size:26px;color:var(--navyInk);width:184px}
+ .dtop form{flex:1;max-width:560px}
+ .dtop .sbox{background:var(--bg);border-color:var(--line);height:44px}
+ .dtop .sbox input{color:var(--ink)}
+ .me{display:flex;align-items:center;gap:10px;margin-left:auto;font-size:14px}
+ .me small{display:block;color:var(--green);font-size:12px}
+ .dside{display:flex;flex-direction:column;gap:4px;padding:20px 16px;border-right:1px solid var(--line);background:var(--card);position:sticky;top:69px;height:calc(100vh - 69px)}
+ .dside a,.dside span.x{display:flex;align-items:center;gap:12px;height:44px;padding:0 14px;border-radius:10px;font-size:15px}
+ .dside a.on{background:var(--navySoft);color:var(--navyInk);font-weight:700}
+ .dside span.x{color:var(--mute)}
+ .dside .cta{margin-top:20px;background:var(--navy);color:#fff;border-radius:14px;padding:16px;font-size:14px;font-weight:600}
+ .dside .cta .btn{margin-top:12px;background:#fff;color:var(--navy);height:40px;width:100%}
+ .dside .fl{margin-top:auto;font-size:12px;color:var(--mute);display:grid;gap:6px}
+ #view{max-width:none;margin:0;padding:24px 28px 48px;min-height:0}
+ #view>.inner{max-width:760px;margin:0 auto;background:var(--card);border-radius:18px;overflow:clip;box-shadow:0 1px 2px #1b22360d}
+ #view>.inner .mh{top:69px}
+ #view>.inner .utabs{top:125px}
+ .drail{display:block;padding:24px 24px 24px 0}
+ .drail .card{margin:0 0 16px}
+ .cin{bottom:0}
+ .fab{right:calc(300px + 40px);bottom:40px}
+}
+.dhero{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:center;background:var(--card);border-radius:18px;padding:32px 36px;box-shadow:0 1px 2px #1b22360d}
+.dhero h1{word-break:keep-all;font-size:clamp(28px,3vw,40px);line-height:1.1;letter-spacing:-.02em;margin:0 0 10px;color:var(--navyInk)}
+.dhero p{margin:0 0 20px;color:var(--mute);font-size:16px}
+.dhero .art2{height:200px;position:relative}
+.dhero .art2 svg{width:100%;height:100%}
+.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.dgrid .card{margin:0}
+.rk{display:grid;grid-template-columns:22px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.rk:first-of-type{border-top:0}
+.rk small{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.newb{font-size:11px;color:var(--red);border:1px solid var(--red);border-radius:6px;padding:0 5px;margin-left:6px;font-weight:700}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="shell">
+ <header class="dtop">
+  <a class="wm" href="#home">MOOT</a>
+  <form id="dSearch" role="search"><div class="sbox"><input id="dq" type="search" placeholder="학교 이름을 검색해보세요" autocomplete="off"><button aria-label="검색"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b7385" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg></button></div></form>
+  <a class="ib" href="#alerts" aria-label="알림" id="dBell"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></a>
+  <a class="me" href="#me" id="dMe"></a>
+ </header>
+ <aside class="dside" id="dSide"></aside>
+ <main id="view"></main>
+ <aside class="drail" id="rail"></aside>
+</div>
+
+<nav class="tab" id="tab">
+ <a href="#home" data-t="home"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>홈</a>
+ <a href="#find" data-t="find"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg>학교찾기</a>
+ <a href="#plaza" data-t="plaza"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>광장</a>
+ <a href="#alerts" data-t="alerts"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>알림</a>
+ <a href="#me" data-t="me"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>MY</a>
+</nav>
+<dialog id="dlg"><div class="sh" id="dlb"></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='moot.preview.v3';
+const MIN=60e3,H=60*MIN,D=24*H,now=Date.now();
+const REG=[['dongnam','천안 동남구'],['seobuk','천안 서북구'],['asan','아산']];
+const regName=k=>(REG.find(r=>r[0]===k)||[,'천안·아산 전체'])[1];
+const LVN={el:'초등학교',mi:'중학교',hi:'고등학교'};
+const SCH=[
+ {id:'saebit',name:'새빛초등학교',lv:'el',reg:'seobuk',dong:'백석동',type:'공립',gen:'남녀공학',st:1124,cl:42,te:68,mem:38},
+ {id:'solbit',name:'솔빛초등학교',lv:'el',reg:'dongnam',dong:'청수동',type:'공립',gen:'남녀공학',st:388,cl:16,te:29,mem:4,isNew:1},
+ {id:'onnuri',name:'온누리초등학교',lv:'el',reg:'asan',dong:'배방읍',type:'공립',gen:'남녀공학',st:862,cl:34,te:55,mem:21},
+ {id:'cheongsol',name:'청솔중학교',lv:'mi',reg:'dongnam',dong:'신방동',type:'공립',gen:'남녀공학',st:731,cl:27,te:52,mem:29},
+ {id:'daon',name:'다온중학교',lv:'mi',reg:'seobuk',dong:'불당동',type:'공립',gen:'남녀공학',st:1234,cl:36,te:72,mem:64},
+ {id:'yeoul',name:'여울중학교',lv:'mi',reg:'seobuk',dong:'쌍용동',type:'공립',gen:'남녀공학',st:615,cl:23,te:44,mem:12},
+ {id:'hanul',name:'한울중학교',lv:'mi',reg:'asan',dong:'온천동',type:'사립',gen:'남자',st:402,cl:15,te:31,mem:3},
+ {id:'nuri',name:'누리중학교',lv:'mi',reg:'asan',dong:'탕정면',type:'공립',gen:'남녀공학',st:210,cl:9,te:22,mem:0,isNew:1},
+ {id:'garam',name:'가람고등학교',lv:'hi',reg:'seobuk',dong:'두정동',type:'공립',gen:'남녀공학',hs:'일반고',st:1012,cl:36,te:78,mem:57,bus:{has:1,sum:'통학버스 2개 노선(백석동·불당동), 학기 단위 신청',src:'가람고 홈페이지 공지',chk:'2026.03.04'}},
+ {id:'seorim',name:'서림여자고등학교',lv:'hi',reg:'dongnam',dong:'원성동',type:'사립',gen:'여자',hs:'일반고',st:688,cl:24,te:55,mem:26,bus:{has:0,sum:'학교 운영 통학버스 없음',src:'서림여고 홈페이지 공지',chk:'2026.03.10'}},
+ {id:'haesol',name:'해솔고등학교',lv:'hi',reg:'asan',dong:'배방읍',type:'공립',gen:'남녀공학',hs:'자율고',st:845,cl:30,te:66,mem:33,bus:{has:1,sum:'아산 전역 5개 노선, 기숙사생 주말 귀가 버스 별도',src:'해솔고 운영 공고',chk:'2026.03.02'}},
+ {id:'bareun',name:'바른고등학교',lv:'hi',reg:'dongnam',dong:'풍세면',type:'공립',gen:'남녀공학',hs:'일반고',st:240,cl:10,te:30,mem:0,isNew:1}];
+const sc=id=>SCH.find(s=>s.id===id);
+const short=n=>n.replace('초등학교','초').replace('여자고등학교','여고').replace('중학교','중').replace('고등학교','고');
+const CAT=[['free','자유게시판'],['mood','학교 분위기'],['edu','교육/학업'],['commute','통학/셔틀'],['admit','배정·진학'],['life','학교생활']];
+const catName=k=>(CAT.find(c=>c[0]===k)||[,'공지'])[1];
+const ITEMS=['학교 분위기','교육 만족도','선생님과 소통','학교 시설','통학 편의성'];
+const CH=[['good','좋아요'],['ok','보통'],['bad','아쉬워요'],['unknown','잘 모름']];
+const CV={good:5,ok:3,bad:1};
+const TAGS=['공부 분위기 좋음','동아리 활발','선생님 소통 빠름','생활지도 꼼꼼','급식 만족','셔틀 편리','학원가 가까움','행사 많음','숙제·수행 많음','규정 엄격'];
+const SELF=['예비 학부모','초등 학부모','중등 학부모','고등 학부모'];
+const REASONS=['개인정보 노출','학생·교사 실명 언급','근거 없는 비방','허위 사실','욕설·혐오','광고·도배','학교폭력 관련','기타'];
+
+let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;const pick=a=>a[Math.floor(rnd()*a.length)];
+const CPOOL=['정보 감사합니다! 저장해 둘게요.','저도 같은 고민이었어요.','저희 아이 때도 비슷했어요.','학교 공지 한 번 더 확인해 보세요.','설명회 때 물어보시면 자세히 알려줘요.','좋은 글 감사해요.','작년이랑 달라졌는지 궁금하네요.','저희는 만족하며 다니고 있어요.','혹시 더 아시는 분 계실까요?','도움 많이 됐어요.'];
+const ONE=['선생님들이 아이를 세심하게 챙겨주세요.','공부 분위기가 잘 잡혀 있어요.','동아리와 행사가 많아 아이가 즐거워해요.','상담 요청하면 답이 빨라요.','시설이 깔끔하고 급식도 괜찮아요.','통학은 조금 불편하지만 만족해요.','생활지도가 꼼꼼해서 안심돼요.','숙제와 수행평가가 많은 편이에요.','전반적으로 무난하고 조용한 학교예요.','아이들 분위기가 밝고 활기차요.'];
+const PROS=['학기마다 진로 상담 주간이 있어요.','방과후 프로그램이 다양해요.','학교폭력 대응이 빨랐어요.','도서관이 잘 갖춰져 있어요.'];
+const CONS=['체육관이 오래됐어요.','학급당 인원이 조금 많아요.','통학버스 노선이 적어요.','방과후 선택지가 적은 편이에요.'];
+const GUIDE=[
+ {t:'천안·아산 중학교 배정, 공지에서 꼭 확인할 것',b:'중학교 배정 절차는 해마다 충남교육청과 교육지원청 공지로 확정돼요. 공지를 볼 때 아래 네 가지를 먼저 확인하세요.\n\n1. 배정 방식\n2. 신청 기간과 방법\n3. 결과 발표일과 확인 방법\n4. 이사·전학 시 재배정 절차\n\n정확한 날짜와 기준은 교육청 공지 원문에서 확인해 주세요.'},
+ {t:'학교 정보, 이렇게 읽어 보세요',b:'MOOT의 공식 정보는 학교알리미와 교육청 공개 자료에서 가져와요.\n\n· 학급당 학생 수: 수업 밀도를 가늠할 때 참고해요.\n· 기준일: 공시 시점이 지나면 실제와 다를 수 있어요.\n\n숫자와 함께 광장에서 실제 학부모 경험을 들어 보세요.'}];
+
+function seed(mode){
+ sd=11;
+ const C='current';
+ const P=(id,o)=>({id,kind:'info',region:null,schools:[],badge:null,self:null,likes:0,views:0,resolved:false,cms:[],...o,au:'a'+id});
+ const cm=(al,body,ago,o={})=>({al,body,t:now-ago,badge:null,help:0,au:'c'+al+'-'+Math.floor(rnd()*1e6),...o});
+ const fill=(p,n)=>{for(let i=0;i<n;i++)p.cms.push(cm(p.cms.length+1,pick(CPOOL),Math.max(MIN*3,(now-p.t)*rnd()*.9),{help:Math.floor(rnd()*4)}));return p};
+ const ops=[P(900,{kind:'notice',cat:'notice',badge:'operator',title:'게시판 이용 규칙 안내',body:'MOOT는 이름 없이 자유롭게 이야기하는 곳이에요. 함께 지켜 주세요.\n\n1. 학생·교사의 실명, 학년·반, 연락처 등 사람을 알아볼 수 있는 내용은 쓰지 않아요.\n2. 근거 없는 비방과 허위 사실은 삭제될 수 있어요.\n3. 학교폭력 관련 글은 운영팀이 함께 확인해요. 신고·상담은 117.\n4. 불편한 글은 신고해 주세요. 여러 명이 신고하면 자동으로 가려져요.',t:now-30*D,views:3120}),
+  ...GUIDE.map((g,i)=>P(901+i,{kind:'guide',cat:i?'free':'admit',badge:'operator',title:g.t,body:g.b,t:now-(20+i)*D,likes:40+i*9,views:1500+i*400}))];
+ const all=[
+  fill(P(1,{cat:'commute',region:'seobuk',schools:['daon'],badge:C,title:'다온중 셔틀 노선 최신 정보 공유해요',body:'올해 2학기 기준 셔틀 노선 공유합니다.\n변동 있을 수 있으니 참고만 해주세요!\n\n• 1호차: 불당동 – 다온중 – 백석동\n• 2호차: 두정동 – 다온중 – 성정동\n• 3호차: 성정동 – 다온중 – 불당동\n\n자세한 시간표는 댓글에 달아둘게요 :)',t:now-2*MIN,likes:12,views:124}),30),
+  fill(P(2,{kind:'question',cat:'mood',region:'asan',schools:['onnuri'],self:'예비 학부모',title:'온누리초 학교 분위기 어떤가요?',body:'내년에 아산으로 이사 가요. 1학년 입학 예정인데 학교 분위기가 궁금합니다.',t:now-5*MIN,likes:8,views:96}),18),
+  fill(P(3,{kind:'question',cat:'admit',region:'dongnam',schools:['cheongsol'],self:'초등 학부모',title:'청솔중 준비는 어떻게 하셨나요?',body:'6학년 겨울방학에 미리 해두면 좋은 게 있을까요?',t:now-H,likes:15,views:210}),12),
+  fill(P(4,{kind:'question',cat:'edu',region:'seobuk',schools:['daon'],title:'다온중 학원 많이 다니는 편인가요?',body:'주변에 학원 안 다니는 아이도 있는지 궁금해요.',t:now-2*H,likes:6,views:88}),9),
+  fill(P(5,{kind:'question',cat:'edu',region:'seobuk',schools:['daon'],title:'다온중 시험 범위와 난이도 어떤가요?',body:'1학년 1학기 중간고사 준비 중이에요.',t:now-15*MIN,likes:4,views:51}),18),
+  fill(P(6,{cat:'mood',region:'seobuk',schools:['daon'],badge:C,title:'선생님과 소통은 잘 되는 편인가요?',body:'담임선생님께 상담 신청하면 빠르게 답이 오는 편이에요. 다른 분들은 어떠셨나요?',t:now-H,likes:21,views:340}),24),
+  fill(P(7,{kind:'question',cat:'mood',region:'seobuk',schools:['daon'],self:'예비 학부모',title:'다온중 학교 분위기 솔직하게 알려주세요',body:'내년 배정 예정이에요.',t:now-2*H,likes:9,views:150}),17),
+  P(8,{kind:'question',cat:'commute',region:'seobuk',schools:['garam'],title:'가람고 불당동 통학버스 아침 몇 시 출발인가요?',body:'학교 공지엔 노선만 있고 시간은 안 나와 있어서요.',t:now-9*H,likes:12,views:310,resolved:true,cms:[cm(1,'7시 20분쯤 출발해요. 학기 초에 자리가 빨리 차요.',8*H,{badge:C,help:9})]}),
+  P(9,{kind:'question',cat:'admit',region:'asan',schools:['haesol'],self:'중등 학부모',title:'해솔고 자율고 전형, 내신 말고 보는 게 있나요?',body:'설명회 가기 전에 미리 알아두고 싶어요.',t:now-3*H,views:120}),
+  fill(P(10,{cat:'mood',region:'dongnam',schools:['seorim'],badge:'alumni',title:'서림여고 졸업시킨 엄마가 본 학교 분위기',body:'공부 분위기는 확실히 잡혀 있어요. 3학년 때는 자습 시간이 길어서 체력 관리가 중요했어요.',t:now-2*D,likes:64,views:1820}),7),
+  fill(P(11,{kind:'question',cat:'admit',region:'seobuk',schools:['daon','yeoul'],self:'예비 학부모',title:'서북구 이사 예정, 다온중이랑 여울중 분위기 차이가 큰가요?',body:'아이가 조용한 편이라 분위기가 제일 궁금해요.',t:now-5*H,likes:31,views:640}),6),
+  P(12,{kind:'question',cat:'mood',region:'asan',schools:['hanul'],title:'한울중 남학교 분위기 어떤가요?',body:'남학교는 처음이라 걱정이에요.',t:now-30*H,views:90}),
+  fill(P(13,{cat:'life',region:'seobuk',schools:['saebit'],badge:C,title:'새빛초 늘봄교실 신청 일정 공유해요',body:'2월 둘째 주에 신청서가 나와요. 작년엔 마감이 빨랐어요.',t:now-D-8*H,likes:22,views:530}),5),
+  fill(P(14,{cat:'free',region:null,schools:[],self:'중등 학부모',title:'중학교 입학 준비물, 미리 사지 말아야 할 것',body:'체육복은 학교 공동구매가 있으니 미리 사지 마세요. 가방은 가벼운 걸 추천해요.',t:now-4*D,likes:76,views:1990}),11)];
+ all[10].cms[0]={...all[10].cms[0],body:'다온중 보내요. 학급 수가 많아 활기차고 동아리 선택지가 많아요.',badge:C,help:12};
+ const counts={daon:26,garam:21,cheongsol:17,haesol:14,saebit:11,seorim:9,onnuri:6,yeoul:4,hanul:2};
+ const base={daon:4.2,garam:4.1,cheongsol:3.9,haesol:4.3,saebit:4.0,seorim:3.8,onnuri:4.1,yeoul:3.9,hanul:3.6};
+ const reviews=[];
+ Object.entries(counts).forEach(([id,n])=>{for(let i=0;i<n;i++){const b=base[id];const o=Math.max(1,Math.min(5,Math.round(b+(rnd()-.5)*2)));
+  const it=ITEMS.map(()=>{const r=rnd()+(b-3.8)*.25;return r>.55?'good':r>.22?'ok':r>.08?'bad':'unknown'});
+  const tags=[];const k=Math.floor(rnd()*4);for(let j=0;j<k;j++){const t=Math.floor(rnd()*TAGS.length);if(!tags.includes(t))tags.push(t)}
+  const ago=Math.floor(rnd()*11);const d=new Date(now);d.setMonth(d.getMonth()-ago);
+  reviews.push({school:id,rel:rnd()<.8?'current':'alumni',y:d.getFullYear(),m:d.getMonth()+1,o,it,one:pick(ONE),tags,pros:rnd()<.35?pick(PROS):'',cons:rnd()<.35?pick(CONS):''})}});
+ const alerts=[{id:1,t:now-3*MIN,text:'관심 학교 다온중에 새 글이 올라왔어요: 다온중 셔틀 노선 최신 정보 공유해요',href:'post-1',read:false},{id:2,t:now-2*H,text:'내 댓글에 \'도움돼요\'가 3개 달렸어요',href:'post-11',read:false},{id:3,t:now-D,text:'학교 인증이 승인됐어요. 이제 가람고 리뷰를 쓸 수 있어요',href:'school-garam-reviews',read:true}];
+ if(mode==='early')return{posts:[...ops,all[8],all[11]],reviews:reviews.filter(r=>r.school==='garam').slice(0,1),alerts:[alerts[2]]};
+ return{posts:[...ops,...all],reviews,alerts};
+}
+function fresh(mode){return{mode,acct:'member',mem:{status:'approved',school:'garam',rel:'current'},interest:['daon','onnuri'],liked:[],saved:[],helped:[],reported:[],blocked:[],next:300,...seed(mode)}}
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.posts)S=fresh('full');
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const toastEl=$('#toast');let tt;
+const toast=m=>{toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),2800)};
+const when=t=>{const d=Date.now()-t;if(d<H)return Math.max(1,Math.round(d/MIN))+'분 전';if(d<D)return Math.round(d/H)+'시간 전';const x=new Date(t);return x.getFullYear()+'.'+String(x.getMonth()+1).padStart(2,'0')+'.'+String(x.getDate()).padStart(2,'0')};
+const avg=a=>a.reduce((x,y)=>x+y,0)/(a.length||1);
+const logged=()=>S.acct!=='guest';
+const approved=()=>logged()&&S.mem.status==='approved';
+const verifiedAt=id=>approved()&&S.mem.school===id;
+const visible=p=>!S.blocked.includes(p.au)&&!p.hidden;
+const userPosts=()=>S.posts.filter(p=>(p.kind==='info'||p.kind==='question')&&visible(p));
+const talkOf=id=>userPosts().filter(p=>p.schools.includes(id));
+const newCount=id=>talkOf(id).filter(p=>Date.now()-p.t<7*D).length;
+const cmsOf=p=>p.cms.filter(c=>!S.blocked.includes(c.au));
+const myBadgeFor=schools=>approved()&&schools.includes(S.mem.school)?S.mem.rel:null;
+const unread=()=>S.alerts.filter(a=>!a.read).length;
+function badge(b,schools){
+ if(b==='operator')return '<span class="tg op">MOOT 운영팀</span>';
+ if(!b)return '';
+ if((schools||[]).some(id=>sc(id)&&sc(id).mem<5))return '<span class="tg g">인증 학부모</span>';
+ return b==='alumni'?'<span class="tg g">졸업 학부모 인증</span>':'<span class="tg g">재학 학부모 인증</span>';
+}
+function stats(id){
+ const rs=S.reviews.filter(r=>r.school===id);
+ const items=ITEMS.map((_,i)=>{const v=rs.map(r=>CV[r.it[i]]).filter(Boolean);return v.length?avg(v):0});
+ const tc={};rs.forEach(r=>r.tags.forEach(t=>tc[t]=(tc[t]||0)+1));
+ return{rs,n:rs.length,all:avg(rs.map(r=>r.o)),items,tags:Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(0,5)};
+}
+const I={
+ back:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5 8 12l7 7"/></svg>',
+ heart:(on)=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>`,
+ share:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>',
+ bell:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',
+ search:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg>',
+ pen:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+ chat:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+ mark:(on)=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>`,
+ thumb:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 11v9H4v-9zM7 11l4-8a2 2 0 0 1 3 2l-1 5h6a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 1H7"/></svg>',
+ dots:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>',
+ send:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12 20 4l-6 16-3-7z"/></svg>',
+ user:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--navyInk)" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+ pin:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M14 3l7 7-3 1-4 4 1 5-2 1-4-5-5 5-1-1 5-5-5-4 1-2 5 1 4-4z"/></svg>'
+};
+function emblem(s,size=36){const ch=s?s.name[0]:'M';return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="var(--card)" stroke="var(--navyInk)" stroke-width="2"/><circle cx="20" cy="20" r="14" fill="none" stroke="var(--navyInk)" stroke-width="1" stroke-dasharray="2 2"/><path d="M11 25c3-2 6-2 9 0 3-2 6-2 9 0" fill="none" stroke="var(--navyInk)" stroke-width="1.4"/><text x="20" y="21.5" text-anchor="middle" font-size="11" font-weight="800" fill="var(--navyInk)">${esc(ch)}</text></svg>`}
+function building(){let w='';for(let r=0;r<3;r++)for(let c=0;c<11;c++)w+=`<rect x="${92+c*27}" y="${78+r*30}" width="17" height="18" rx="1.5" fill="url(#gl)"/>`;
+ let t='';[[30,150,26],[62,158,18],[450,150,28],[418,160,18]].forEach(([x,y,r])=>t+=`<circle cx="${x}" cy="${y}" r="${r}" fill="#5f8f5a"/><circle cx="${x-r*.3}" cy="${y-r*.35}" r="${r*.55}" fill="#78a86f"/><rect x="${x-2}" y="${y+r-6}" width="4" height="14" fill="#6a5440"/>`);
+ return `<svg viewBox="0 0 480 200" preserveAspectRatio="xMidYMax slice" aria-label="학교 건물 그림"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bcd3ee"/><stop offset="1" stop-color="#eef3fa"/></linearGradient><linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4d6c99"/><stop offset="1" stop-color="#8fb0d8"/></linearGradient></defs>
+ <rect width="480" height="200" fill="url(#sk)"/><rect x="70" y="64" width="340" height="120" fill="#d9cfc1"/><rect x="70" y="64" width="340" height="8" fill="#b9ab98"/><rect x="70" y="64" width="6" height="120" fill="#efe8de"/>
+ <rect x="210" y="40" width="70" height="144" fill="#c9bda9"/><rect x="210" y="40" width="70" height="7" fill="#a8997f"/><rect x="226" y="54" width="38" height="16" rx="2" fill="#f4efe6"/><text x="245" y="66" text-anchor="middle" font-size="9" font-weight="700" fill="#5b4b37">SCHOOL</text>
+ ${w}<rect x="232" y="150" width="26" height="34" fill="#4d6c99"/><rect x="0" y="182" width="480" height="18" fill="#c7d0c3"/><rect x="0" y="182" width="480" height="3" fill="#aeb9aa"/>${t}
+ <rect x="440" y="96" width="2" height="88" fill="#8a8a8a"/><rect x="442" y="98" width="20" height="13" fill="#e5484d"/></svg>`}
+function people(){return `<svg viewBox="0 0 340 200" aria-hidden="true">
+ <ellipse cx="170" cy="190" rx="150" ry="8" fill="var(--navySoft)"/>
+ <g><path d="M40 190c0-40 18-62 44-62s44 22 44 62z" fill="#3a5fa8"/><circle cx="84" cy="98" r="24" fill="#f2c9a8"/><path d="M60 98c0-20 12-32 26-32s26 12 24 30c-6-10-20-14-34-10-8 2-12 8-16 12z" fill="#2b2b3a"/></g>
+ <g><path d="M130 190c0-46 18-70 42-70s42 24 42 70z" fill="#ff7a6b"/><circle cx="172" cy="90" r="23" fill="#f6d3b6"/><path d="M148 92c-2-22 10-34 24-34 16 0 28 12 24 36-6-14-16-18-26-18-10 0-16 6-22 16z" fill="#4a3226"/><rect x="186" y="80" width="10" height="34" rx="5" fill="#4a3226"/></g>
+ <g><path d="M214 190c0-40 18-62 44-62s44 22 44 62z" fill="#7aa0e0"/><circle cx="258" cy="98" r="24" fill="#eebf9a"/><path d="M234 96c0-18 12-30 26-30 14 0 26 10 24 30-8-10-20-12-30-10-10 2-16 6-20 10z" fill="#1f1f2a"/></g>
+ <g transform="translate(64 20)"><rect width="44" height="34" rx="10" fill="#fff" stroke="var(--line)"/><path d="M14 34l-4 10 12-10z" fill="#fff"/><path d="M22 25s-9-5-9-11a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 6-9 11-9 11z" fill="#e5484d"/></g>
+ <g transform="translate(140 6)"><rect width="50" height="34" rx="10" fill="var(--navy)"/><path d="M18 34l-2 10 10-10z" fill="var(--navy)"/><circle cx="15" cy="17" r="3" fill="#fff"/><circle cx="25" cy="17" r="3" fill="#fff"/><circle cx="35" cy="17" r="3" fill="#fff"/></g>
+ <g transform="translate(226 24)"><rect width="44" height="34" rx="10" fill="#fff" stroke="var(--line)"/><path d="M30 34l4 10-12-10z" fill="#fff"/><rect x="15" y="15" width="14" height="11" rx="2" fill="var(--navy)"/><path d="M18 15v-3a4 4 0 0 1 8 0v3" fill="none" stroke="var(--navy)" stroke-width="2.2"/></g>
+ <g transform="translate(296 60)"><rect width="30" height="26" rx="8" fill="#5b7fd1"/><path d="M9 13h12" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></g></svg>`}
+
+function mh(title,right=''){return `<header class="mh"><button class="ib" data-act="back" aria-label="뒤로">${I.back}</button><h1>${esc(title)}</h1><div class="r">${right}</div></header>`}
+function prow(p,em=true){const s=p.schools[0]&&sc(p.schools[0]);const n=cmsOf(p).length;
+ return `<a class="prow" href="#post-${p.id}">${em?emblem(s,32):''}<span class="t"><b>${p.kind==='question'?'<span class="q">Q </span>':''}${esc(p.title)}</b><small>${esc(s?s.name:regName(p.region))} · ${when(p.t)}</small></span>${n?`<span class="pill">${n}</span>`:p.kind==='question'?'<span class="pill wait">답변 대기</span>':''}</a>`}
+function lrow(p){const n=cmsOf(p).length;
+ return `<a class="lrow" href="#post-${p.id}"><span class="t"><b>${p.kind==='question'?'<span class="q">Q </span>':''}${esc(p.title)}</b><small>익명 · ${when(p.t)}${p.resolved?' · <span class="done">해결됨</span>':''}${p.self?' · '+esc(p.self):''}</small></span>${n?`<span class="pill">${n}</span>`:p.kind==='question'?'<span class="pill wait">답변 대기</span>':''}</a>`}
+const hot=list=>list.slice().sort((a,b)=>(b.likes+cmsOf(b).length*3-(Date.now()-b.t)/H*.5)-(a.likes+cmsOf(a).length*3-(Date.now()-a.t)/H*.5));
+function popSchools(){return SCH.map(s=>({s,n:talkOf(s.id).reduce((x,p)=>x+1+cmsOf(p).length,0)})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n).slice(0,3)}
+
+function vHome(){
+ const ups=userPosts(),pop=popSchools(),hp=hot(ups).slice(0,4);
+ const waiting=ups.filter(p=>p.kind==='question'&&!p.resolved&&!cmsOf(p).length).slice(0,3);
+ const guides=S.posts.filter(p=>p.kind==='guide');
+ const popCard=pop.length>=2?`<div class="card lift"><div class="ch"><h3>천안·아산 인기 학교</h3><a href="#find">더보기</a></div>${pop.map(({s,n})=>`<a class="srow" href="#school-${s.id}">${emblem(s)}<span><b>${esc(s.name)}</b><small>${n}개의 새로운 이야기</small></span></a>`).join('')}</div>`
+  :`<div class="card lift"><div class="ch"><h3>우리 동네 학교 둘러보기</h3><a href="#find">학교 찾기</a></div>${REG.map(([k,n])=>`<a class="srow" href="#find" data-freg="${k}">${emblem({name:n},32)}<span><b>${n}</b><small>${SCH.filter(s=>s.reg===k).length}개 학교 · 공식 정보 제공</small></span></a>`).join('')}</div>`;
+ const mobile=`<div class="m-only"><section class="mhero"><a class="ib bell" href="#alerts" aria-label="알림" style="color:#fff">${I.bell}${unread()?'<i class="dot"></i>':''}</a><div class="wm">MOOT</div><p>이름 없이, 자유롭게.</p>
+ <form class="hs" role="search"><div class="sbox"><input name="q" type="search" placeholder="학교 이름을 검색해보세요" autocomplete="off"><button aria-label="검색">${I.search}</button></div></form></section>
+ ${popCard}
+ <div class="card"><div class="ch"><h3>${ups.length>=20?'실시간 인기글':'광장 새 글'}</h3><a href="#plaza">광장</a></div>${(ups.length>=20?hp:ups.slice().sort((a,b)=>b.t-a.t).slice(0,4)).map(p=>prow(p)).join('')||'<p class="hint">아직 글이 없어요.</p>'}</div>
+ ${waiting.length?`<div class="card"><div class="ch"><h3>답변을 기다리는 질문</h3></div>${waiting.map(p=>prow(p)).join('')}</div>`:''}
+ <div class="card"><div class="ch"><h3>배정·학교·통학이 궁금하다면</h3></div><button class="btn w" data-act="ask">익명으로 질문하기</button></div>
+ <div class="card guidecard"><div class="ch"><h3>MOOT 이용 가이드</h3></div>${guides.map(g=>`<a class="srow" href="#post-${g.id}"><span class="av">${I.pin}</span><span><b>${esc(g.title)}</b><small>MOOT 운영팀</small></span></a>`).join('')}</div></div>`;
+ const top5=SCH.map(s=>({s,st:stats(s.id)})).filter(x=>x.st.n>=3).sort((a,b)=>b.st.n-a.st.n).slice(0,5);
+ const desk=`<div class="d-only"><section class="dhero"><div><h1>이름 없이,<br>자유롭게.</h1><p>실제 학부모들의 솔직한 이야기로<br>내 아이의 학교를 더 현명하게 선택하세요.</p>
+ <form class="hs" role="search"><div class="sbox dark"><input name="q" type="search" placeholder="학교 이름을 검색해보세요" autocomplete="off"><button aria-label="검색"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg></button></div></form></div><div class="art2">${people()}</div></section>
+ <div class="dgrid"><div class="card"><div class="ch"><h3>천안·아산 학부모 광장</h3></div><p class="hint" style="margin:-4px 0 10px">학교 선택 전 궁금한 모든 것을 자유롭게 물어보세요 · 새 글 ${ups.filter(p=>Date.now()-p.t<D).length}개</p>
+ ${ups.filter(p=>p.kind==='question').slice().sort((a,b)=>b.t-a.t).slice(0,4).map(p=>`<a class="srow" href="#post-${p.id}"><span class="av">${I.user}</span><span style="flex:1;min-width:0"><b style="font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.title)}</b></span></a>`).join('')}
+ <div style="text-align:center;margin-top:10px"><a class="btn s g" href="#plaza">광장 바로가기 →</a></div></div>
+ <div class="card"><div class="ch"><h3>${ups.length>=20?'실시간 인기글':'광장 새 글'}</h3><a href="#plaza">더보기</a></div>${(ups.length>=20?hp:ups.slice().sort((a,b)=>b.t-a.t).slice(0,4)).map(p=>prow(p)).join('')}</div>
+ ${top5.length>=3?`<div class="card"><div class="ch"><h3>리뷰가 많은 학교 TOP 5</h3><a href="#find">더보기</a></div>${top5.map(({s,st},i)=>`<a class="rk" href="#school-${s.id}"><b>${i+1}</b><span>${esc(s.name)}</span><small><span class="star">★</span> ${st.all.toFixed(1)}</small><small>리뷰 ${st.n}</small></a>`).join('')}</div>`
+ :`<div class="card"><div class="ch"><h3>운영팀 가이드</h3></div>${guides.map(g=>`<a class="srow" href="#post-${g.id}"><span class="av">${I.pin}</span><span><b>${esc(g.title)}</b></span></a>`).join('')}</div>`}
+ <div class="card"><div class="ch"><h3>새로 등록된 학교</h3><a href="#find">더보기</a></div>${SCH.filter(s=>s.isNew).map(s=>`<a class="srow" href="#school-${s.id}">${emblem(s,32)}<span><b>${esc(s.name)}<span class="newb">NEW</span></b><small>${esc(regName(s.reg))} · 공식 정보 등록</small></span></a>`).join('')}</div></div></div>`;
+ return mobile+desk;
+}
+let fq='',freg='',flv='',ftype='',fhs='';
+function vFind(){
+ const o=(v,cur,n)=>`<option value="${v}" ${cur===v?'selected':''}>${n}</option>`;
+ return `<div class="inner">${mh('학교 찾기')}<div style="padding:12px 14px 0"><form id="findForm" role="search"><div class="sbox" style="background:var(--card);border-color:var(--line)"><input id="fq" type="search" value="${esc(fq)}" placeholder="학교 이름을 검색해보세요" autocomplete="off" style="color:var(--ink)"><button aria-label="검색" style="color:var(--mute)">${I.search}</button></div></form></div>
+ <div class="chips"><select class="sel" id="fReg" aria-label="지역">${o('',freg,'지역')}${REG.map(([k,n])=>o(k,freg,n)).join('')}</select><select class="sel" id="fLv" aria-label="학교급">${o('',flv,'학교급')}${Object.entries(LVN).map(([k,n])=>o(k,flv,n)).join('')}</select><select class="sel" id="fType" aria-label="설립">${o('',ftype,'설립')}${o('공립',ftype,'공립')}${o('사립',ftype,'사립')}</select><select class="sel" id="fHs" aria-label="고교유형">${o('',fhs,'고교유형')}${o('일반고',fhs,'일반고')}${o('자율고',fhs,'자율고')}</select></div>
+ <div id="findRes">${findRes()}</div></div>`;
+}
+function findRes(){
+ const q=fq.trim();
+ const list=SCH.filter(s=>(!freg||s.reg===freg)&&(!flv||s.lv===flv)&&(!ftype||s.type===ftype)&&(!fhs||s.hs===fhs)&&(!q||(s.name+regName(s.reg)+s.dong).includes(q)));
+ return `<p class="lbl">검색 결과 ${list.length}개</p>`+(list.map(s=>{const st=stats(s.id),nw=newCount(s.id),fav=S.interest.includes(s.id);
+  return `<div class="scard"><a href="#school-${s.id}">${emblem(s,44)}</a><a href="#school-${s.id}"><h3>${esc(s.name)}${s.isNew?'<span class="newb">NEW</span>':''}</h3><small>${esc(regName(s.reg).replace('천안 ','천안시 '))} ${esc(s.dong)}</small>
+  <div class="nums">${st.n>=3?`<span><span class="star">★</span> ${st.all.toFixed(1)}</span><span>리뷰 ${st.n}</span>`:`<span>학급당 ${(s.st/s.cl).toFixed(1)}명</span>${st.n?`<span>리뷰 ${st.n}</span>`:''}`}${nw?`<span class="n">새글 ${nw}</span>`:''}</div></a>
+  <button class="heart ${fav?'on':''}" data-act="fav" data-id="${s.id}" aria-label="관심 학교" aria-pressed="${fav}">${I.heart(fav)}</button></div>`}).join('')||'<p class="empty">조건에 맞는 학교가 없어요.</p>');
+}
+let rtab='sum',bcat='',bsort='new';
+function scoreBlock(id,st){
+ if(st.n<3)return `<p class="hint" style="margin:0">${st.n?`리뷰 ${st.n}개가 모였어요. 3개 이상이면 평균과 항목별 점수를 보여드려요.`:'아직 리뷰가 없어요. 이 학교 학부모라면 첫 리뷰를 남겨 주세요.'}</p>`;
+ return `<div class="score"><span class="star" style="font-size:24px">★</span><span class="big">${st.all.toFixed(1)}</span><span class="of">/ 5.0</span><span class="cnt">리뷰 ${st.n}개</span></div><div class="bars">${ITEMS.map((n,i)=>`<div class="bar"><span>${n}</span><span class="trk"><i style="width:${st.items[i]/5*100}%"></i></span><span>${st.items[i].toFixed(1)}</span></div>`).join('')}</div>`;
+}
+function rvCard(r,id){return `<div class="rv"><div class="who"><span class="av">${I.user}</span><span><b>익명 학부모 ${badge(r.rel,[id])}</b><small><span class="star">★</span> ${r.o.toFixed(1)} · ${r.y}.${String(r.m).padStart(2,'0')}</small></span></div><p>${esc(r.one)}</p>${r.pros||r.cons||r.tip||r.detail?`<dl>${r.pros?`<dt>좋은 점</dt><dd>${esc(r.pros)}</dd>`:''}${r.cons?`<dt>아쉬움</dt><dd>${esc(r.cons)}</dd>`:''}${r.detail?`<dt>경험</dt><dd>${esc(r.detail)}</dd>`:''}${r.tip?`<dt>팁</dt><dd>${esc(r.tip)}</dd>`:''}</dl>`:''}<div class="tagr" style="margin:6px 0 0">${ITEMS.filter((_,i)=>r.it[i]==='good').map(n=>`<span class="tg">${n}</span>`).join('')}${r.tags.map(t=>`<span class="tg" style="background:var(--bg);color:var(--mute)">${esc(TAGS[t])}</span>`).join('')}</div></div>`}
+function reviewCta(id){
+ if(verifiedAt(id))return S.reviews.some(r=>r.mine&&r.school===id&&r.y===new Date().getFullYear())?'<p class="hint">올해 리뷰를 이미 남겼어요.</p>':`<button class="btn w" style="margin-top:16px" data-act="review" data-id="${id}">리뷰 작성하기</button>`;
+ if(!logged())return `<button class="btn w g" style="margin-top:16px" data-act="login">로그인하고 리뷰 보기·쓰기</button>`;
+ return `<a class="btn w g" style="margin-top:16px" href="#verify">이 학교 학부모 인증하고 리뷰 쓰기</a>`;
+}
+function vSchool(id,sub){
+ const s=sc(id);if(!s)return `<div class="inner">${mh('학교')}<p class="empty">학교를 찾을 수 없어요.</p></div>`;
+ const st=stats(id),fav=S.interest.includes(id),talk=talkOf(id);
+ const right=`<button class="heart ${fav?'on':''}" data-act="fav" data-id="${id}" aria-label="관심 학교">${I.heart(fav)}</button><button class="heart" data-act="copy" aria-label="공유">${I.share}</button>`;
+ const tabs=`<nav class="utabs">${[['','개요'],['board','게시판'],['reviews','리뷰'],['commute','통학정보']].map(([k,n])=>`<a href="#school-${id}${k?'-'+k:''}" class="${sub===k?'on':''}">${n}</a>`).join('')}</nav>`;
+ const head=mh(s.name,right)+tabs;let body;
+ if(sub==='board'){
+  let list=talk.filter(p=>!bcat||p.cat===bcat);
+  list=bsort==='hot'?hot(list):bsort==='cm'?list.slice().sort((a,b)=>cmsOf(b).length-cmsOf(a).length):list.slice().sort((a,b)=>b.t-a.t);
+  const notice=S.posts.find(p=>p.kind==='notice');
+  body=`<nav class="utabs" style="top:${'105px'};position:static">${[['','전체'],...CAT].map(([k,n])=>`<button data-bcat="${k}" class="${bcat===k?'on':''}">${n}</button>`).join('')}</nav>
+  <div class="chips">${[['new','최신순'],['hot','인기순'],['cm','댓글순']].map(([k,n])=>`<button class="chip ${bsort===k?'on':''}" data-bsort="${k}">${n}</button>`).join('')}</div>
+  <a class="pin" href="#post-${notice.id}"><span class="av">${emblem(null,28)}</span><span style="flex:1"><b>${esc(notice.title)}</b><small>관리자 · ${when(notice.t)}</small></span><span style="color:var(--navyInk)">${I.pin}</span></a>
+  <div class="list">${list.map(lrow).join('')||`<p class="empty">${bcat?'이 카테고리에는':'아직'} 이 학교 이야기가 없어요.<br>궁금한 점을 먼저 물어보세요.</p>`}</div>
+  <button class="fab" data-act="ask" data-school="${id}" data-cat="${bcat}" aria-label="글쓰기">${I.pen}</button>`;
+ } else if(sub==='reviews'){
+  const rs=st.rs.slice().sort((a,b)=>b.y*12+b.m-(a.y*12+a.m));
+  body=`<nav class="utabs" style="position:static"><button data-rtab="all" class="${rtab==='all'?'on':''}">전체 리뷰</button><button data-rtab="sum" class="${rtab==='sum'?'on':''}">항목별 요약</button></nav>
+  ${rtab==='sum'?`<div class="card"><p class="lab" style="margin:0 0 4px">종합 만족도</p>${scoreBlock(id,st)}${st.tags.length&&st.n>=3?`<p class="lab" style="margin:16px 0 6px">학부모들이 많이 고른 키워드</p><div class="tagr">${st.tags.map(([t,c])=>`<span class="tg">${esc(TAGS[t])} ${c}</span>`).join('')}</div>`:''}${reviewCta(id)}</div>${rs.slice(0,3).map(r=>rvCard(r,id)).join('')}${rs.length>3?`<div style="padding:12px 16px"><button class="btn w g" data-rtab="all">리뷰 ${rs.length}개 모두 보기</button></div>`:''}`
+  :`<div style="padding:8px 0">${rs.map(r=>rvCard(r,id)).join('')||'<p class="empty">아직 리뷰가 없어요.</p>'}</div><div style="padding:0 16px 16px">${reviewCta(id)}</div>`}`;
+ } else if(sub==='commute'){
+  const qs=talk.filter(p=>p.cat==='commute');
+  body=`<div class="card"><div class="ch"><h3>공식 통학 정보</h3>${s.bus?`<span class="hint">${esc(s.bus.chk)} 확인</span>`:''}</div>${s.bus?`<div class="tagr" style="margin-top:0">${s.bus.has?'<span class="tg">통학버스 운영</span>':'<span class="tg r">통학버스 없음</span>'}</div><p style="margin:0">${esc(s.bus.sum)}</p><p class="hint">출처: ${esc(s.bus.src)}</p>`:'<p class="hint" style="margin:0">학교 공지에서 확인된 통학 정보가 아직 없어요. 운영팀이 확인하는 대로 추가할게요.</p>'}</div>
+  <div class="card"><div class="ch"><h3>학부모 통학 이야기</h3><span class="tg r">학부모 제보 · 공식 아님</span></div>${qs.map(p=>prow(p,false)).join('')||'<p class="hint" style="margin:0 0 10px">아직 통학 이야기가 없어요.</p>'}<button class="btn w g" style="margin-top:10px" data-act="ask" data-school="${id}" data-cat="commute">통학·셔틀 질문하기</button></div>`;
+ } else {
+  const recent=talk.slice().sort((a,b)=>b.t-a.t).slice(0,3);
+  const near=recent.length?[]:userPosts().filter(p=>p.schools.some(x=>x!==id&&sc(x).reg===s.reg&&sc(x).lv===s.lv)).slice(0,3);
+  body=`<div class="fig">${building()}</div><div class="ov"><div style="text-align:right" class="hint">공식 정보 · 2026.03 기준</div><h2>${esc(s.name)}</h2><span class="hint">${esc(regName(s.reg).replace('천안 ','천안시 '))} ${esc(s.dong)}</span>
+  <div class="tagr"><span class="tg">${esc(s.type)}</span><span class="tg">${esc(s.gen)}</span><span class="tg">${esc(s.hs||LVN[s.lv])}</span>${verifiedAt(id)?'<span class="tg g">내가 인증한 학교</span>':''}</div>
+  <div class="stats3"><div><small>학생 수</small><b>${s.st.toLocaleString()}명</b></div><div><small>학급 수</small><b>${s.cl}학급</b></div><div><small>교원 수</small><b>${s.te}명</b></div></div></div>
+  <div class="card"><div class="ch"><h3>리뷰 요약</h3>${st.n?`<a href="#school-${id}-reviews">전체 보기</a>`:''}</div>${scoreBlock(id,st)}${st.n<3?reviewCta(id):''}</div>
+  <div class="card"><div class="ch"><h3>최근 게시글</h3>${recent.length?`<a href="#school-${id}-board">더보기</a>`:''}</div>${recent.map(p=>prow(p)).join('')||`<p class="hint" style="margin:0 0 8px">아직 이 학교 이야기가 없어요.${near.length?' 근처 '+LVN[s.lv]+' 이야기를 먼저 보여드려요.':''}</p>${near.map(p=>prow(p)).join('')}`}<button class="btn w ${recent.length?'g':''}" style="margin-top:12px" data-act="ask" data-school="${id}">${esc(short(s.name))}에 대해 질문하기</button></div>`;
+ }
+ return `<div class="inner">${head}${body}</div>`;
+}
+let pf={reg:'',cat:'',wait:false,sort:'new'};
+function vPlaza(){
+ let list=userPosts().filter(p=>(!pf.reg||p.region===pf.reg)&&(!pf.cat||p.cat===pf.cat)&&(!pf.wait||(p.kind==='question'&&!p.resolved&&!cmsOf(p).length)));
+ list=pf.sort==='hot'?hot(list):list.slice().sort((a,b)=>b.t-a.t);
+ const notice=S.posts.find(p=>p.kind==='notice');
+ return `<div class="inner">${mh('천안·아산 학부모 광장',`<button class="ib" data-act="ask" aria-label="글쓰기">${I.pen}</button>`)}
+ <nav class="utabs" style="position:static">${[['','전체'],...CAT].map(([k,n])=>`<button data-pcat="${k}" class="${pf.cat===k?'on':''}">${n}</button>`).join('')}</nav>
+ <div class="chips">${[['','전체 지역'],...REG].map(([k,n])=>`<button class="chip ${pf.reg===k?'on':''}" data-preg="${k}">${n}</button>`).join('')}<button class="chip ${pf.wait?'on':''}" data-pwait>답변 대기</button><button class="chip ${pf.sort==='hot'?'on':''}" data-psort>${pf.sort==='hot'?'인기순':'최신순'}</button></div>
+ <a class="pin" href="#post-${notice.id}"><span class="av">${emblem(null,28)}</span><span style="flex:1"><b>${esc(notice.title)}</b><small>관리자</small></span><span style="color:var(--navyInk)">${I.pin}</span></a>
+ <div class="list">${list.map(p=>{const s=p.schools.map(x=>short(sc(x).name)).join('·');return lrow(p).replace('<small>익명',`<small>${esc(s||regName(p.region))} · 익명`)}).join('')||'<p class="empty">조건에 맞는 글이 아직 없어요.</p>'}</div>
+ <button class="fab" data-act="ask" aria-label="질문하기">${I.pen}</button></div>`;
+}
+function vPost(id){
+ const p=S.posts.find(x=>x.id===id);
+ if(!p||!visible(p))return `<div class="inner">${mh('게시글')}<p class="empty">삭제되었거나 볼 수 없는 글이에요.</p></div>`;
+ const op=p.badge==='operator';
+ const chips=`<div class="tagr" style="margin:0">${op?`<span class="tg op">${p.kind==='notice'?'공지':'운영팀 가이드'}</span>`:`<span class="tg">${esc(catName(p.cat))}</span>`}${p.schools.map(x=>`<a class="tg" href="#school-${x}">${esc(sc(x).name)}</a>`).join('')}${p.region&&!p.schools.length?`<span class="tg">${esc(regName(p.region))}</span>`:''}${p.kind==='question'?(p.resolved?'<span class="tg g">해결됨</span>':'<span class="tg">질문</span>'):''}</div>`;
+ const who=`<div class="who"><span class="av">${op?emblem(null,28):I.user}</span><span style="flex:1"><b>${op?'MOOT 운영팀':'익명'} ${op?'':badge(p.badge,p.schools)} ${p.self?`<span class="hint">${esc(p.self)} (본인 선택)</span>`:''}</b><small>${when(p.t)}</small></span><small class="hint">조회 ${p.views.toLocaleString()}</small></div>`;
+ if(!logged())return `<div class="inner">${mh('게시글')}<article class="art">${chips}<h2>${esc(p.title)}</h2>${who}<p class="body" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(p.body)}</p></article><div class="card"><div class="ch"><h3>로그인하고 전체 글과 댓글을 보세요</h3></div><p class="hint" style="margin:0 0 12px">학교 인증 없이 바로 가입할 수 있어요. 실명은 받지 않아요.</p><button class="btn w" data-act="login">로그인 / 가입</button></div></div>`;
+ if(!S.seen)S.seen={};if(!S.seen[id]){p.views++;S.seen[id]=1;save()}
+ const liked=S.liked.includes(id),saved=S.saved.includes(id);
+ const cms=p.cms.map((c,i)=>({...c,i})).filter(c=>!S.blocked.includes(c.au));
+ const best=p.kind==='question'?cms.filter(c=>c.al!==0&&c.help>=3).sort((a,b)=>b.help-a.help)[0]:null;
+ const cmH=c=>{const h=S.helped.includes(id+'-'+c.i);return `<div class="cm"><span class="av" style="width:30px;height:30px">${I.user}</span><div class="t"><b style="font-size:14px">${c.al===0?'글쓴이':'익명'+c.al}${c.mine?' (나)':''}</b> ${badge(c.badge,p.schools)}<p>${esc(c.body)}</p><div class="mt"><span>${when(c.t)}</span><button class="${h?'on':''}" data-act="help" data-i="${c.i}">${I.thumb} ${c.help+(h?1:0)}</button></div></div>${c.mine?'':`<button class="heart" style="width:32px;height:32px" data-act="cmore" data-i="${c.i}" aria-label="댓글 더보기">${I.dots}</button>`}</div>`};
+ return `<div class="inner">${mh('게시글',op||p.mine?(p.mine?`<button class="ib" data-act="more" aria-label="더보기">${I.dots}</button>`:''):`<button class="ib" data-act="more" aria-label="더보기">${I.dots}</button>`)}
+ <article class="art">${chips}<h2>${esc(p.title)}</h2>${who}<p class="body">${esc(p.body)}</p>${p.held?'<p class="warn">학교폭력 관련 내용으로 운영팀이 함께 확인하는 글이에요.</p>':''}
+ <div class="acts"><button data-act="like" class="${liked?'on':''}" aria-pressed="${liked}">${I.heart(liked).replace('22','20').replace('22','20')} ${p.likes}</button><span style="display:inline-flex;gap:6px;align-items:center">${I.chat} ${cms.length}</span>${p.mine&&p.kind==='question'?`<button data-act="resolve" style="color:var(--green)">${p.resolved?'해결됨 ✓':'해결됨 표시'}</button>`:''}<span class="sp"></span><button data-act="save" class="${saved?'on':''}" aria-label="저장">${I.mark(saved)}</button><button data-act="copy" aria-label="공유">${I.share.replace(/22/g,'20')}</button></div></article>
+ <section class="cms"><h3>댓글 ${cms.length}</h3>${best?`<div class="best"><span class="tg">가장 도움된 답변</span>${cmH(best).replace('class="cm"','class="cm" style="border:0;padding:4px 0"')}</div>`:''}${cms.map(cmH).join('')||`<p class="hint">${p.kind==='question'?'아직 답변이 없어요. 아는 내용이 있다면 먼저 답해 주세요.':'첫 댓글을 남겨 보세요.'}</p>`}</section>
+ <form class="cin" id="cForm"><input id="cIn" maxlength="1000" placeholder="댓글을 입력하세요..." autocomplete="off"><button class="ib" style="color:var(--navyInk)" aria-label="등록">${I.send}</button></form></div>`;
+}
+let wctx={};
+function vWrite(){
+ if(!logged())return `<div class="inner">${mh('글쓰기')}<div class="card"><div class="ch"><h3>로그인이 필요해요</h3></div><button class="btn w" data-act="login">로그인 / 가입</button></div></div>`;
+ return `<div class="inner">${mh('글쓰기')}<form class="art" id="wForm" novalidate>
+ <div class="f"><span class="lab">글 종류</span><div class="seg" id="wK"><button type="button" data-k="question" class="on">질문</button><button type="button" data-k="info">정보·이야기</button></div></div>
+ <div class="f"><span class="lab">카테고리</span><div class="seg" id="wC">${CAT.map(([k,n])=>`<button type="button" data-k="${k}" class="${(wctx.cat||'admit')===k?'on':''}">${n}</button>`).join('')}</div></div>
+ <div class="f"><label for="wR">지역</label><select id="wR"><option value="">천안·아산 전체</option>${REG.map(([k,n])=>`<option value="${k}" ${wctx.reg===k?'selected':''}>${n}</option>`).join('')}</select></div>
+ <div class="f"><label for="wSq">학교 태그 (선택, 최대 3개)</label><div class="tagpick" id="wSel"></div><input id="wSq" placeholder="학교 이름 검색" autocomplete="off"><div id="wSug"></div><span class="hint">태그한 학교의 게시판에도 함께 보여요.</span></div>
+ <div class="f"><label for="wT">제목</label><input id="wT" maxlength="80" placeholder="제목을 입력하세요"></div>
+ <div class="f"><label for="wB">내용</label><textarea id="wB" maxlength="5000" placeholder="학생·교사 실명, 학년·반, 연락처처럼 사람을 알아볼 수 있는 내용은 쓰지 마세요."></textarea></div>
+ <div class="f"><span class="lab">나를 소개하는 태그 (선택)</span><div class="seg" id="wSelf"><button type="button" data-k="" class="on">선택 안 함</button>${SELF.map(s=>`<button type="button" data-k="${s}">${s}</button>`).join('')}</div></div>
+ <p class="hint" id="wBadge"></p><p class="err" id="wErr"></p><button class="btn w" type="submit">등록</button></form></div>`;
+}
+function vAlerts(){
+ if(!logged())return `<div class="inner">${mh('알림')}<div class="card"><div class="ch"><h3>로그인하면 알림을 받을 수 있어요</h3></div><p class="hint" style="margin:0 0 12px">내 질문의 답변, 관심 학교의 새 글을 알려드려요.</p><button class="btn w" data-act="login">로그인 / 가입</button></div></div>`;
+ const list=S.alerts.slice().sort((a,b)=>b.t-a.t);
+ const h=`<div class="inner">${mh('알림',list.some(a=>!a.read)?'<button class="btn s g" data-act="readall">모두 읽음</button>':'')}${list.map(a=>`<a class="al ${a.read?'':'new'}" href="#${esc(a.href)}" data-alert="${a.id}"><span class="av">${I.bell}</span><span><span>${esc(a.text)}</span><small>${when(a.t)}</small></span></a>`).join('')||'<p class="empty">새 알림이 없어요.</p>'}</div>`;
+ return h;
+}
+function vFav(){
+ const ids=S.interest.filter(sc);
+ return `<div class="inner">${mh('관심 학교')}${ids.map(id=>{const s=sc(id),t=talkOf(id).sort((a,b)=>b.t-a.t),nw=newCount(id);return `<div class="scard">${emblem(s,40)}<a href="#school-${id}"><h3>${esc(s.name)}</h3><small>${nw?`새 글 ${nw}개 · `:''}${t[0]?'최근: '+esc(t[0].title):'아직 이야기가 없어요'}</small></a><button class="heart on" data-act="fav" data-id="${id}" aria-label="관심 학교 해제">${I.heart(1)}</button></div>`}).join('')||'<p class="empty">학교 찾기에서 ♡를 눌러 추가해요.</p>'}</div>`;
+}
+function vMe(){
+ const m=S.mem,s=m.school&&sc(m.school);
+ const stName={none:'인증 안 함',pending:'검토 중',approved:'승인',rejected:'반려'}[m.status];
+ const accOn=k=>(k==='guest'&&!logged())||(k==='member'&&logged()&&m.status!=='approved')||(k==='approved'&&approved());
+ return `<div class="inner">${mh('MY')}<div class="card" style="background:#fff8e0;color:#4a3800"><div class="ch"><h3>미리보기 설정</h3></div>
+ <p class="lab" style="margin:0 0 6px">계정 상태</p><div class="acc">${[['guest','비회원'],['member','일반 회원'],['approved','인증 학부모']].map(([k,n])=>`<button data-acc="${k}" class="${accOn(k)?'on':''}">${n}</button>`).join('')}</div>
+ <p class="lab" style="margin:14px 0 6px">콘텐츠 양</p><div class="acc" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-mode="full" class="${S.mode==='full'?'on':''}">글이 쌓인 상태</button><button data-mode="early" class="${S.mode==='early'?'on':''}">출시 직후</button></div></div>
+ ${!logged()?`<div class="card"><div class="ch"><h3>MOOT 시작하기</h3></div><p class="hint" style="margin:0 0 12px">가입하면 바로 질문하고 답할 수 있어요. 학교 인증은 리뷰를 쓸 때만 필요해요.</p><button class="btn w" data-act="login">로그인 / 가입</button></div>`:
+ `<div class="card"><div class="ch"><h3>내 인증 상태</h3><span class="tg ${m.status==='approved'?'g':m.status==='rejected'?'r':''}">${esc(stName)}</span></div>
+ ${m.status==='none'?`<p class="hint" style="margin:0 0 12px">인증은 선택이에요. 인증하면 그 학교 리뷰를 쓸 수 있고 그 학교 글에 인증 배지가 붙어요.</p><a class="btn w g" href="#verify">학교 인증 신청</a>`:
+ `<p style="margin:0">${esc(s?s.name:'')} · ${m.rel==='alumni'?'졸업생 학부모':'재학생 학부모'}</p><div class="steps"><span class="on">신청</span><span class="${m.status!=='pending'?'on':''}">검토</span><span class="${m.status==='approved'?'on':m.status==='rejected'?'no':''}">${m.status==='rejected'?'반려':'승인'}</span></div>
+ ${m.status==='pending'?`<p class="hint">운영팀이 확인하면 알려드려요. 서류는 처리 후 7일 안에 삭제돼요.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn s" data-act="sim-ok">승인 (관리자 미리보기)</button><button class="btn s g" data-act="sim-no">반려 (미리보기)</button></div>`:''}
+ ${m.status==='rejected'?`<p class="hint">반려 사유: 서류의 자녀 이름이 가려지지 않았어요.</p><a class="btn s" href="#verify">다시 신청</a>`:''}`}</div>
+ <div class="card"><div class="ch"><h3>관심 학교</h3><a href="#fav">관리</a></div>${S.interest.map(id=>`<a class="srow" href="#school-${id}">${emblem(sc(id),32)}<span><b>${esc(sc(id).name)}</b><small>새 글 ${newCount(id)}개</small></span></a>`).join('')||'<p class="hint" style="margin:0">아직 없어요.</p>'}</div>
+ <div class="card"><div class="ch"><h3>내가 쓴 글</h3></div>${S.posts.filter(p=>p.mine).map(p=>prow(p)).join('')||'<p class="hint" style="margin:0">아직 쓴 글이 없어요.</p>'}</div>
+ <div class="card"><div class="ch"><h3>저장한 글</h3></div>${S.posts.filter(p=>S.saved.includes(p.id)).map(p=>prow(p)).join('')||'<p class="hint" style="margin:0">저장한 글이 없어요.</p>'}</div>
+ <div class="card"><div class="ch"><h3>차단한 작성자 ${S.blocked.length}명</h3>${S.blocked.length?'<button class="btn s g" data-act="unblock">모두 해제</button>':''}</div><p class="hint" style="margin:0">차단한 사람의 글과 댓글은 보이지 않아요.</p></div>
+ <div style="padding:4px 14px 20px"><button class="btn s g" data-act="logout">로그아웃</button></div>`}</div>`;
+}
+function vVerify(){
+ if(!logged())return `<div class="inner">${mh('학교 인증')}<div class="card"><button class="btn w" data-act="login">로그인 / 가입</button></div></div>`;
+ return `<div class="inner">${mh('학교 인증 신청')}<form class="art" id="vForm" novalidate>
+ <p class="hint" style="margin:0 0 12px">인증은 선택이에요. 인증하면 그 학교 리뷰를 쓸 수 있고 그 학교 글에 인증 배지가 붙어요.</p>
+ <div class="warn"><b>제출 전 꼭 확인하세요</b><br>자녀 이름, 생년월일, 학년·반은 가리고 올려 주세요. 서류는 운영팀만 보고, 처리 후 7일 안에 삭제돼요.</div>
+ <div class="f"><label for="vS">학교</label><select id="vS">${SCH.map(s=>`<option value="${s.id}">${esc(s.name)} (${esc(regName(s.reg))})</option>`).join('')}</select></div>
+ <div class="f"><span class="lab">자녀가</span><div class="seg" id="vR"><button type="button" data-k="current" class="on">재학 중</button><button type="button" data-k="alumni">졸업했어요</button></div></div>
+ <div class="f"><label for="vF">증빙 1장</label><input id="vF" type="file" accept="image/*"><span class="hint">가정통신문, 학교 알림장 앱 화면, 재학·졸업증명서 중 하나</span></div>
+ <p class="err" id="vErr"></p><button class="btn w" type="submit">인증 신청</button></form></div>`;
+}
+function rail(){
+ const m=S.mem,s=m.school&&sc(m.school);
+ return `<div class="card"><div class="ch"><h3>내 인증 상태</h3></div>${!logged()?'<p class="hint" style="margin:0 0 10px">로그인하면 관심 학교와 알림을 쓸 수 있어요.</p><button class="btn s w" data-act="login">로그인 / 가입</button>':approved()?`<span class="tg g">${m.rel==='alumni'?'졸업':'재학'} 학부모 인증</span><p class="hint">${esc(s.name)} 학교 인증 완료</p><a class="ch more" href="#me" style="font-size:13px;color:var(--navyInk)">인증 관리하기</a>`:`<p class="hint" style="margin:0 0 10px">${m.status==='pending'?'인증 검토 중이에요.':'아직 인증하지 않았어요. 인증하면 리뷰를 쓸 수 있어요.'}</p><a class="btn s g w" href="#verify">인증 신청하기</a>`}</div>
+ <div class="card"><div class="ch"><h3>관심 학교</h3><a href="#fav">관리</a></div>${logged()?S.interest.map(id=>`<a class="srow" href="#school-${id}">${emblem(sc(id),30)}<span><b style="font-size:14px">${esc(sc(id).name)}</b><small>새 글 ${newCount(id)}개</small></span></a>`).join('')||'<p class="hint" style="margin:0">학교 찾기에서 ♡로 추가해요.</p>':'<p class="hint" style="margin:0">로그인 후 사용할 수 있어요.</p>'}</div>
+ <div class="card guidecard"><div class="ch"><h3>MOOT 이용 가이드</h3></div><p class="hint" style="margin:0 0 10px">처음 오셨나요? MOOT 이용 방법을 안내해드려요.</p>${S.posts.filter(p=>p.kind==='notice'||p.kind==='guide').map(g=>`<a class="srow" href="#post-${g.id}"><span><b style="font-size:14px">${esc(g.title)}</b></span></a>`).join('')}</div>
+ <div class="card" style="background:#fff8e0;color:#4a3800"><div class="ch"><h3>미리보기</h3></div><p style="margin:0 0 8px;font-size:13px">학교·글·리뷰는 모두 예시예요. 계정 상태와 콘텐츠 양은 MY에서 바꿔요.</p><a class="btn s" href="#me">미리보기 설정</a></div>`;
+}
+function side(t){
+ const L=[['home','홈','M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],['find','학교 찾기',''],['plaza','학부모 광장',''],['fav','관심 학교',''],['me','MY','']];
+ return L.map(([k,n])=>`<a href="#${k}" class="${t===k?'on':''}">${n}</a>`).join('')+`<span class="x">비교하기 · 출시 후 추가</span>
+ <div class="cta">학교 인증하고<br>리뷰를 남겨 보세요${approved()?'':`<a class="btn" href="#verify">인증 신청하기</a>`}${approved()?'<p style="margin:8px 0 0;font-weight:400;color:#d6def0">인증 완료</p>':''}</div>
+ <div class="fl"><span>이용약관 · 개인정보처리방침 · 운영정책 (출시 전 작성)</span><span>© 2026 MOOT · 미리보기</span></div>`;
+}
+
+function route(){
+ const r=(location.hash||'#home').slice(1)||'home';let v,t=r;
+ if(r==='find')v=vFind();
+ else if(r==='plaza')v=vPlaza();
+ else if(r==='alerts')v=vAlerts();
+ else if(r==='fav'){v=vFav();t='me'}
+ else if(r==='me')v=vMe();
+ else if(r==='verify'){v=vVerify();t='me'}
+ else if(r==='write'){v=vWrite();t='plaza'}
+ else if(r.startsWith('post-')){v=vPost(+r.slice(5));t='plaza'}
+ else if(r.startsWith('school-')){const [id,sub]=r.slice(7).split('-');v=vSchool(id,sub||'');t='find'}
+ else{v=vHome();t='home'}
+ $('#view').innerHTML=v;
+ document.querySelectorAll('#tab a').forEach(a=>{a.classList.toggle('on',a.dataset.t===t);if(a.dataset.t==='alerts')a.innerHTML=a.innerHTML.replace('<i class="dot"></i>','')+(unread()&&logged()?'<i class="dot"></i>':'')});
+ $('#dSide').innerHTML=side(r==='fav'?'fav':t);$('#rail').innerHTML=rail();
+ $('#dMe').innerHTML=logged()?`<span class="av">${I.user}</span><span><b>익명님</b>${approved()?`<small>${S.mem.rel==='alumni'?'졸업':'재학'} 학부모 인증</small>`:''}</span>`:'<span class="btn s">로그인</span>';
+ $('#dBell').innerHTML=I.bell+(unread()&&logged()?'<i class="dot"></i>':'');
+ bind();
+}
+function bind(){
+ document.querySelectorAll('form.hs').forEach(f=>f.onsubmit=e=>{e.preventDefault();fq=f.q.value;location.hash='find';if(location.hash==='#find')route()});
+ const ff=$('#findForm');if(ff){ff.onsubmit=e=>{e.preventDefault();$('#fq').blur()};$('#fq').oninput=e=>{fq=e.target.value;$('#findRes').innerHTML=findRes()};
+  [['#fReg',v=>freg=v],['#fLv',v=>flv=v],['#fType',v=>ftype=v],['#fHs',v=>fhs=v]].forEach(([id,fn])=>$(id).onchange=e=>{fn(e.target.value);$('#findRes').innerHTML=findRes()})}
+ const cf=$('#cForm');if(cf)cf.onsubmit=e=>{e.preventDefault();addComment()};
+ const wf=$('#wForm');if(wf){
+  let sel=(wctx.schools||[]).slice();
+  ['#wK','#wC','#wSelf'].forEach(id=>$(id).onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
+  const draw=()=>{$('#wSel').innerHTML=sel.map(id=>`<button type="button" class="on" data-rm="${id}">${esc(short(sc(id).name))} ✕</button>`).join('');const b=myBadgeFor(sel);$('#wBadge').innerHTML=b?`인증한 학교를 태그해서 <b>${b==='alumni'?'졸업':'재학'} 학부모 인증</b> 배지가 붙어요.`:'익명으로만 표시돼요.';if(sel.length&&!$('#wR').value)$('#wR').value=sc(sel[0]).reg};
+  $('#wSel').onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;sel=sel.filter(x=>x!==b.dataset.rm);draw()};
+  $('#wSq').oninput=e=>{const q=e.target.value.trim();$('#wSug').innerHTML=q?`<div class="sugg">${SCH.filter(s=>s.name.includes(q)&&!sel.includes(s.id)).slice(0,5).map(s=>`<button type="button" data-add="${s.id}">${esc(s.name)} <span class="hint">${esc(regName(s.reg))}</span></button>`).join('')||'<button type="button" disabled>검색 결과가 없어요</button>'}</div>`:''};
+  $('#wSug').onclick=e=>{const b=e.target.closest('[data-add]');if(!b)return;if(sel.length>=3){toast('학교 태그는 3개까지예요');return}sel.push(b.dataset.add);$('#wSq').value='';$('#wSug').innerHTML='';draw()};
+  draw();wf.onsubmit=e=>{e.preventDefault();submitPost(sel)};
+ }
+ const vf=$('#vForm');if(vf){$('#vR').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;$('#vR').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
+  vf.onsubmit=e=>{e.preventDefault();if(!$('#vF').files.length){$('#vErr').textContent='증빙 사진을 1장 올려 주세요.';return}S.mem={status:'pending',school:$('#vS').value,rel:$('#vR .on').dataset.k};save();location.hash='me';toast('인증 신청이 접수됐어요')}}
+}
+$('#dSearch').onsubmit=e=>{e.preventDefault();fq=$('#dq').value;if(location.hash==='#find')route();else location.hash='find'};
+
+const PII=[[/01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}/,'전화번호'],[/[\w.+-]+@[\w-]+\.[\w.]+/,'이메일 주소'],[/\d{6}\s?-\s?[1-4]\d{6}/,'주민등록번호'],[/\d\s*학년\s*\d+\s*반/,'학년·반']];
+const NAMEISH=/담임\s*(?!선생|쌤)[가-힣]{3}(?![가-힣])|\d+\s*반\s*[가-힣]{3}(?![가-힣])/;
+const SV=/학폭|학교\s*폭력|괴롭힘|따돌림|왕따/;
+let pendingSel=[];
+function submitPost(sel,stage=0){
+ const t=$('#wT').value.trim(),b=$('#wB').value.trim(),err=$('#wErr'),all=t+' '+b;
+ if(t.length<2||b.length<10){err.textContent='제목 2자, 내용 10자 이상 써 주세요.';return}
+ err.textContent='';pendingSel=sel;
+ const found=PII.filter(([re])=>re.test(all)).map(x=>x[1]);
+ if(found.length){sheet(`<h3>개인정보로 보이는 내용이 있어요</h3><p class="sub">${esc(found.join(', '))}이(가) 들어 있어요. 사람을 알아볼 수 있는 정보는 등록할 수 없어요.</p><button class="btn w" data-x>수정할게요</button>`);return}
+ if(stage<1&&sel.length&&NAMEISH.test(all)){sheet(`<h3>실명으로 보이는 표현이 있어요</h3><p class="sub">학교를 태그한 글에서는 학생·교사 이름을 쓸 수 없어요. 실명이 아니라면 그대로 등록해도 돼요.</p><div style="display:grid;gap:8px"><button class="btn w" data-x>수정할게요</button><button class="btn w g" data-act="post-go" data-stage="1">실명이 아니에요, 등록</button></div>`);return}
+ if(stage<2&&SV.test(all)){sheet(`<h3>학교폭력 관련 글이에요</h3><p class="sub">특정 학생을 알아볼 수 있는 내용은 쓸 수 없어요. 이 글은 운영팀이 함께 확인해요.</p><p class="warn"><b>도움이 필요하신가요?</b><br>학교폭력 신고·상담: 117 (24시간, 문자 #0117)</p><label class="opt"><input type="checkbox" id="svOk"> 특정 학생을 알아볼 수 있는 내용이 없어요</label><p class="err" id="svErr"></p><button class="btn w" data-act="post-go" data-stage="2">확인하고 등록</button>`);return}
+ const kind=$('#wK .on').dataset.k;
+ const p={id:S.next++,kind,cat:$('#wC .on').dataset.k,region:$('#wR').value||null,schools:sel,badge:myBadgeFor(sel),self:$('#wSelf .on').dataset.k||null,title:t,body:b,t:Date.now(),likes:0,views:0,resolved:false,cms:[],au:'me',mine:true,held:SV.test(all)};
+ S.posts.unshift(p);save();closeSheet();location.hash='post-'+p.id;toast(kind==='question'?'질문이 등록됐어요. 답변이 달리면 알림으로 알려드려요':'글이 등록됐어요');
+}
+function addComment(){
+ const id=+(location.hash.slice(6)),p=S.posts.find(x=>x.id===id);if(!p)return;
+ const b=$('#cIn').value.trim();if(!b){toast('내용을 입력해 주세요');return}
+ if(PII.some(([re])=>re.test(b))){toast('연락처나 학년·반 같은 개인정보는 쓸 수 없어요');return}
+ const al=p.mine?0:((p.cms.find(c=>c.mine)||{}).al??Math.max(0,...p.cms.map(c=>c.al))+1);
+ p.cms.push({al,badge:myBadgeFor(p.schools),body:b,t:Date.now(),help:0,au:'me',mine:true});save();route();toast('댓글을 달았어요');
+}
+const dlg=$('#dlg'),dlb=$('#dlb');
+function sheet(h){dlb.innerHTML=h;if(!dlg.open)dlg.showModal()}
+function closeSheet(){if(dlg.open)dlg.close()}
+dlg.addEventListener('click',e=>{if(e.target===dlg)closeSheet()});
+function loginSheet(){sheet(`<h3>MOOT 시작하기</h3><p class="sub">가입하면 바로 질문하고 답할 수 있어요. 실명, 전화번호, 자녀 정보는 받지 않아요.</p>
+ <label class="opt"><input type="checkbox" id="lgAge"> 가입 연령 기준을 충족해요 <span class="hint">(기준 결정 보류 중)</span></label><label class="opt"><input type="checkbox" id="lgTerms"> 이용약관과 개인정보처리방침에 동의해요</label>
+ <p class="err" id="lgErr"></p><div style="display:grid;gap:8px"><button class="btn w" data-act="do-login">이메일로 시작하기</button><button class="btn w" style="background:#fee500;color:#191600" data-act="do-login">카카오로 시작하기</button></div><p class="hint">미리보기에서는 실제 로그인 없이 일반 회원이 돼요.</p>`)}
+function needLogin(){if(logged())return true;loginSheet();return false}
+
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-x]')){closeSheet();return}
+ const g=k=>e.target.closest(k);let el;
+ if(el=g('[data-alert]')){const a=S.alerts.find(x=>x.id===+el.dataset.alert);if(a){a.read=true;save()}}
+ if(el=g('[data-freg]')){freg=el.dataset.freg;flv=ftype=fhs=''}
+ if(el=g('[data-bcat]')){bcat=el.dataset.bcat;route();return}
+ if(el=g('[data-bsort]')){bsort=el.dataset.bsort;route();return}
+ if(el=g('[data-rtab]')){rtab=el.dataset.rtab;route();return}
+ if(el=g('[data-pcat]')){pf.cat=el.dataset.pcat;route();return}
+ if(el=g('[data-preg]')){pf.reg=el.dataset.preg;route();return}
+ if(g('[data-pwait]')){pf.wait=!pf.wait;route();return}
+ if(g('[data-psort]')){pf.sort=pf.sort==='hot'?'new':'hot';route();return}
+ if(el=g('[data-mode]')){const u={acct:S.acct,mem:S.mem,interest:S.interest};S={...fresh(el.dataset.mode),...u};save();route();toast(S.mode==='early'?'출시 직후처럼 글이 거의 없는 상태예요':'글이 쌓인 상태예요');return}
+ if(el=g('[data-acc]')){const k=el.dataset.acc;if(k==='guest')S.acct='guest';else{S.acct='member';S.mem=k==='approved'?{status:'approved',school:'garam',rel:'current'}:{status:'none'}}save();route();toast(k==='guest'?'비회원으로 보는 중':k==='approved'?'가람고 재학 학부모 인증 상태':'일반 회원 상태');return}
+ const a=g('[data-act]');if(!a)return;
+ const act=a.dataset.act,r=(location.hash||'').slice(1),pid=r.startsWith('post-')?+r.slice(5):0,p=S.posts.find(q=>q.id===pid);
+ if(act==='back'){history.length>1?history.back():location.hash='home'}
+ else if(act==='login')loginSheet();
+ else if(act==='do-login'){if(!$('#lgAge').checked||!$('#lgTerms').checked){$('#lgErr').textContent='두 항목에 모두 동의해야 가입할 수 있어요.';return}S.acct='member';S.mem={status:'none'};save();closeSheet();route();toast('가입됐어요. 바로 질문할 수 있어요')}
+ else if(act==='logout'){S.acct='guest';save();route();toast('로그아웃했어요')}
+ else if(act==='ask'){if(!needLogin())return;const sid=a.dataset.school;wctx={schools:sid?[sid]:[],cat:a.dataset.cat||pf.cat||'admit',reg:sid?sc(sid).reg:pf.reg};if(location.hash==='#write')route();else location.hash='write'}
+ else if(act==='post-go'){const st=+a.dataset.stage;if(st===2&&!$('#svOk').checked){$('#svErr').textContent='확인란에 체크해 주세요.';return}submitPost(pendingSel,st)}
+ else if(act==='fav'){if(!needLogin())return;const id=a.dataset.id,i=S.interest.indexOf(id);i<0?S.interest.push(id):S.interest.splice(i,1);save();route();toast(i<0?'관심 학교에 추가했어요':'관심 학교에서 뺐어요')}
+ else if(act==='like'&&p){const i=S.liked.indexOf(pid);if(i<0){S.liked.push(pid);p.likes++}else{S.liked.splice(i,1);p.likes--}save();route()}
+ else if(act==='save'&&p){const i=S.saved.indexOf(pid);i<0?S.saved.push(pid):S.saved.splice(i,1);save();route();toast(i<0?'저장했어요. MY에서 볼 수 있어요':'저장을 취소했어요')}
+ else if(act==='help'&&p){const k=pid+'-'+a.dataset.i,i=S.helped.indexOf(k);i<0?S.helped.push(k):S.helped.splice(i,1);save();route()}
+ else if(act==='resolve'&&p){p.resolved=!p.resolved;save();route()}
+ else if(act==='readall'){S.alerts.forEach(x=>x.read=true);save();route()}
+ else if(act==='more'&&p){sheet(`<h3>이 글</h3><div style="display:grid;gap:8px;margin-top:10px">${p.mine?'<button class="btn w g" data-act="delete">글 삭제</button>':`<button class="btn w g" data-act="report">신고하기</button><button class="btn w g" data-act="block">작성자 차단</button>`}</div>`)}
+ else if(act==='cmore'&&p){const c=p.cms[+a.dataset.i];sheet(`<h3>이 댓글</h3><div style="display:grid;gap:8px;margin-top:10px"><button class="btn w g" data-act="report">신고하기</button><button class="btn w g" data-act="cblock" data-au="${esc(c.au)}">작성자 차단</button></div>`)}
+ else if(act==='report'){sheet(`<h3>신고 사유</h3><p class="sub">가입 7일 이상 회원 3명 또는 인증 학부모 2명이 신고하면 운영팀 확인 전까지 자동으로 가려져요.</p>${REASONS.map((n,i)=>`<label class="opt"><input type="radio" name="rr" ${i===0?'checked':''}> ${n}</label>`).join('')}<div style="margin-top:14px"><button class="btn w" style="background:var(--red)" data-act="report-go">신고 접수</button></div>`)}
+ else if(act==='report-go'){S.reported.push(location.hash);save();closeSheet();toast('신고가 접수됐어요. 운영팀이 확인할게요')}
+ else if(act==='block'&&p){S.blocked.push(p.au);save();closeSheet();location.hash='plaza';toast('작성자를 차단했어요')}
+ else if(act==='cblock'){S.blocked.push(a.dataset.au);save();closeSheet();route();toast('작성자를 차단했어요')}
+ else if(act==='unblock'){S.blocked=[];save();route()}
+ else if(act==='delete'&&p){S.posts=S.posts.filter(q=>q!==p);save();closeSheet();history.back();toast('글을 삭제했어요')}
+ else if(act==='copy'){navigator.clipboard?.writeText(location.href).then(()=>toast('링크를 복사했어요'),()=>toast('복사할 수 없어요'))}
+ else if(act==='sim-ok'){S.mem.status='approved';S.alerts.push({id:Date.now(),t:Date.now(),text:'학교 인증이 승인됐어요. 이제 리뷰를 쓸 수 있어요',href:'school-'+S.mem.school+'-reviews',read:false});save();route();toast('승인됐어요')}
+ else if(act==='sim-no'){S.mem.status='rejected';save();route();toast('반려됐어요')}
+ else if(act==='review'){const id=a.dataset.id,st={o:0,it:ITEMS.map(()=>null),tags:[]};dlb._r=st;
+  sheet(`<h3>${esc(sc(id).name)} 리뷰</h3><p class="sub">${S.mem.rel==='alumni'?'졸업':'재학'} 학부모 인증 배지로 익명 등록돼요. 작성 시기는 월 단위로만 보여요.</p>
+  <div class="f"><span class="lab">종합 만족도 *</span><div class="stars" id="rO">${[1,2,3,4,5].map(v=>`<button type="button" data-v="${v}" aria-label="${v}점">★</button>`).join('')}</div></div>
+  <div class="f"><span class="lab">항목별 평가 *</span>${ITEMS.map((n,i)=>`<div class="choice"><span>${n}</span><div class="seg" data-i="${i}">${CH.map(([v,l])=>`<button type="button" data-v="${v}">${l}</button>`).join('')}</div></div>`).join('')}</div>
+  <div class="f"><label for="rOne">한 줄 후기 * (10~100자)</label><input id="rOne" maxlength="100" placeholder="예: 선생님 소통이 빠르고 공부 분위기가 좋아요"></div>
+  <div class="f"><span class="lab">이런 학교예요 (선택, 최대 5개)</span><div class="tagpick" id="rTags">${TAGS.map((t,i)=>`<button type="button" data-t="${i}">${esc(t)}</button>`).join('')}</div></div>
+  <details class="more2"><summary>더 자세히 쓰기 (모두 선택)</summary><div class="f"><label for="rP">좋은 점</label><textarea id="rP" maxlength="500" style="min-height:80px"></textarea></div><div class="f"><label for="rC">아쉬운 점</label><textarea id="rC" maxlength="500" style="min-height:80px"></textarea></div><div class="f"><label for="rD">상세 경험</label><textarea id="rD" maxlength="1000" style="min-height:80px"></textarea></div><div class="f"><label for="rTip">예비 학부모에게 팁</label><input id="rTip" maxlength="100"></div></details>
+  <p class="err" id="rErr"></p><button class="btn w" data-act="review-go" data-id="${id}">리뷰 등록</button>`);
+  $('#rO').onclick=ev=>{const b=ev.target.closest('[data-v]');if(!b)return;st.o=+b.dataset.v;$('#rO').querySelectorAll('button').forEach(x=>x.classList.toggle('on',+x.dataset.v<=st.o))};
+  dlb.querySelectorAll('.choice .seg').forEach(gp=>gp.onclick=ev=>{const b=ev.target.closest('[data-v]');if(!b)return;st.it[+gp.dataset.i]=b.dataset.v;gp.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
+  $('#rTags').onclick=ev=>{const b=ev.target.closest('[data-t]');if(!b)return;const t=+b.dataset.t,i=st.tags.indexOf(t);if(i>=0)st.tags.splice(i,1);else{if(st.tags.length>=5){toast('키워드는 5개까지예요');return}st.tags.push(t)}b.classList.toggle('on',i<0)}}
+ else if(act==='review-go'){const st=dlb._r,one=$('#rOne').value.trim(),err=$('#rErr');
+  if(!st.o){err.textContent='종합 만족도 별점을 골라 주세요.';return}
+  if(st.it.some(v=>!v)){err.textContent='항목별 평가 5개를 모두 골라 주세요. 모르면 "잘 모름"을 고르세요.';return}
+  if(one.length<10){err.textContent='한 줄 후기를 10자 이상 써 주세요.';return}
+  const v=k=>$(k).value.trim();if(PII.some(([re])=>re.test(one+v('#rP')+v('#rC')+v('#rD')+v('#rTip')))){err.textContent='연락처, 학년·반 같은 개인정보는 쓸 수 없어요.';return}
+  const x=new Date();S.reviews.push({school:a.dataset.id,rel:S.mem.rel,y:x.getFullYear(),m:x.getMonth()+1,o:st.o,it:st.it,one,tags:st.tags,pros:v('#rP'),cons:v('#rC'),detail:v('#rD'),tip:v('#rTip'),mine:true});rtab='all';save();closeSheet();route();toast('리뷰가 등록됐어요. 고마워요!')}
+});
+window.addEventListener('hashchange',()=>{closeSheet();route();scrollTo(0,0)});
+route();
+}
+</script>
+</body>
+</html>
