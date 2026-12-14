@@ -150,6 +150,8 @@ ok('학교 목록 뷰', f"select story_count >= 1 from schools_public where id='
 print('— 탈퇴')
 ok('탈퇴', "select withdraw()", C)
 err('탈퇴 후 활동 불가', f"select create_comment({pid},'안녕')", 'ACCOUNT_RESTRICTED', C)
+ok('탈퇴 시 이메일 삭제', f"select email like 'withdrawn-%@deleted.invalid' and banned_until = 'infinity' from auth.users where id = '{C}'", None, role=None, expect='t')
+ok('탈퇴 후에도 글·댓글은 남음', f"select (select count(*) from posts where author_id = '{C}') + (select count(*) from comments where author_id = '{C}') > 0", None, role=None, expect='t')
 
 print(f'\n{"모두 통과" if not fails else f"실패 {fails}건"}')
 sys.exit(1 if fails else 0)

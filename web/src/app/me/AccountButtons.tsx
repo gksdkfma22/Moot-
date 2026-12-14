@@ -11,7 +11,7 @@ export function AccountButtons() {
     <div className="row2">
       <button className="btn s g" disabled={pending} onClick={() => start(() => signOut())}>로그아웃</button>
       <button className="btn s g" style={{ color: "var(--red)" }} disabled={pending} onClick={() => {
-        if (!confirm("탈퇴할까요? 인증·관심 학교·알림이 지워지고 되돌릴 수 없어요. 이미 쓴 글과 댓글은 익명 상태로 남아요. 지우고 싶은 글은 탈퇴 전에 직접 삭제해 주세요.")) return;
+        if (!confirm("탈퇴할까요? 이메일 등 로그인 정보와 인증·관심 학교·알림이 지워지고 되돌릴 수 없어요. 이미 쓴 글과 댓글은 익명 상태로 남아요. 지우고 싶은 글은 탈퇴 전에 직접 삭제해 주세요.")) return;
         start(async () => { const r = await withdraw(); if (r && !r.ok) toast(r.error); });
       }}>탈퇴하기</button>
     </div>

@@ -3,7 +3,7 @@ do $$ begin if not exists (select 1 from pg_roles where rolname='anon') then cre
 grant usage on schema public to anon, authenticated;
 create schema auth;
 grant usage on schema auth to anon, authenticated;
-create table auth.users(id uuid primary key, email text);
+create table auth.users(id uuid primary key, email text, email_change text, phone text, raw_user_meta_data jsonb, banned_until timestamptz);
 create function auth.uid() returns uuid language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claim.sub', true), ''), nullif(current_setting('request.jwt.claims', true), '')::json->>'sub')::uuid $$;
 grant execute on function auth.uid() to anon, authenticated;
 do $$ begin if not exists (select 1 from pg_roles where rolname='authenticator') then create role authenticator login password 'localtest' noinherit; end if; end $$;
