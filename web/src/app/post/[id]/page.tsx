@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db, getMe } from "@/lib/data";
 import type { Comment, Post } from "@/lib/types";
-import { Badge, MobileHeader, SelfTag } from "@/components/bits";
+import { Badge, MobileHeader, SchoolBadge, SelfTag } from "@/components/bits";
 import { Emblem } from "@/components/Art";
 import { IUser } from "@/components/Icons";
 import { CommentForm, ContentMenu, HelpfulButton, PostActions, ResolveButton } from "@/components/post-actions";
@@ -34,7 +34,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
     <div className="cm" key={(inBest ? "b" : "") + c.id}>
       <span className="av"><IUser /></span>
       <div className="t">
-        <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}><b style={{ fontSize: 14 }}>{aliasName(c.alias_no)}</b><Badge b={c.author_badge} /></div>
+        <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}><b style={{ fontSize: 14 }}>{aliasName(c.alias_no)}</b>{c.author_badge === "operator" ? <Badge b="operator" /> : <SchoolBadge name={c.author_school} />}</div>
         <p>{c.body}</p>
         <div className="mt">
           <span>{when(c.created_at)}</span>
@@ -62,7 +62,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
         <div className="who">
           {isGuide ? <Emblem size={36} /> : <span className="av"><IUser /></span>}
           <span style={{ flex: 1 }}>
-            <b style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>{isGuide ? "MOOT 운영팀" : "익명"} {!isGuide && <Badge b={p.author_badge} />}</b>
+            <b style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>{isGuide ? "MOOT 운영팀" : "익명"} {!isGuide && <SchoolBadge name={p.author_school} />}</b>
             <small>{when(p.created_at)}{p.edited_at ? " · 수정됨" : ""}{n10(p.view_count) ? ` · 조회 ${n10(p.view_count)}` : ""}</small>
           </span>
           {me && <ContentMenu type="post" target={String(id)} mine={p.is_mine} editHref={`/write?edit=${id}`} />}

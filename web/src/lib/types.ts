@@ -2,12 +2,12 @@ export type SchoolRef = { id: string; name: string; level: string };
 export type Post = {
   id: number; plaza: string; region_tag: string | null; school_level: string | null; category: string;
   kind: "question" | "info" | "guide"; is_resolved: boolean; is_pinned: boolean; self_tag: string | null;
-  author_badge: string | null; title: string; body: string; body_truncated: boolean;
+  author_badge: string | null; author_school?: string | null; title: string; body: string; body_truncated: boolean;
   like_count: number; comment_count: number; view_count: number; created_at: string; edited_at: string | null;
   is_mine: boolean; liked: boolean; bookmarked: boolean; schools: SchoolRef[]; school_ids: string[];
 };
 export type Comment = {
-  id: number; post_id: number; alias_no: number; author_badge: string | null; body: string;
+  id: number; post_id: number; alias_no: number; author_badge: string | null; author_school?: string | null; body: string;
   like_count: number; helpful_count: number; created_at: string; is_mine: boolean; liked: boolean; helped: boolean;
 };
 export type School = {

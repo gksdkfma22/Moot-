@@ -9,6 +9,10 @@ export function Badge({ b }: { b: string | null | undefined }) {
   if (!l) return null;
   return <span className={`tg ${b === "operator" ? "op" : "g"}`}>{l}</span>;
 }
+/** 익명 닉네임 옆 인증 학교 표시: (천안불당중학교) */
+export function SchoolBadge({ name }: { name: string | null | undefined }) {
+  return name ? <span className="tg g" title="학교 인증을 마친 회원이에요">({name})</span> : null;
+}
 export function SelfTag({ t }: { t: string | null }) {
   const n = selfTagName(t);
   return n ? <span className="hint" style={{ fontSize: 12 }}>{n} (본인 선택)</span> : null;
