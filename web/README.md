@@ -20,7 +20,7 @@
 ## 처음 설정
 
 1. Supabase 프로젝트를 만들고 `supabase/migrations` 의 SQL 3개를 순서대로 실행한다 (`supabase db push` 또는 SQL Editor).
-2. Supabase Auth → Email 에서 OTP(6자리 코드) 로그인을 켠다. 메일 템플릿에 `{{ .Token }}` 이 들어가야 한다.
+2. Supabase Auth → URL Configuration 에서 Site URL 을 배포 주소로, Redirect URLs 에 `https://배포주소/**` 를 넣는다. 로그인은 메일 링크 방식(기본 템플릿 그대로 사용). 정식 공개 전 Custom SMTP 를 연결해야 일반 이용자에게 메일이 간다.
 3. `.env.example` 을 `.env.local` 로 복사하고 값을 채운다.
 4. 실제 학교 정보 적재: NEIS 인증키를 받아 `node scripts/import-schools.mjs` 실행.
 5. 운영자 지정: SQL Editor 에서 `update profiles set role = 'admin' where id = '<내 사용자 ID>';`
