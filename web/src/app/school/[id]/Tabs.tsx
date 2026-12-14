@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 
 export function SchoolTabs({ id }: { id: string }) {
   const p = usePathname();
-  const tabs: [string, string][] = [["", "개요"], ["/board", "게시판"], ["/reviews", "리뷰"], ["/commute", "통학정보"]];
+  const tabs: [string, string][] = [["", "개요"], ["/board", "게시판"], ["/reviews", "리뷰"], ["/commute", "통학정보"], ["/meals", "급식정보"]];
   return (
     <nav className="utabs" aria-label="학교 메뉴">
       {tabs.map(([suf, label]) => {

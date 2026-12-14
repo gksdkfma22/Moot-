@@ -16,6 +16,7 @@ export type School = {
   created_at: string; region_code: string; region_name: string; students: number | null; classes: number | null; teachers: number | null;
   stats_source: string | null; stats_as_of: string | null; review_count: number; overall_avg: number | null;
   story_count: number; new_story_count: number; is_interest: boolean;
+  neis_code?: string | null; edu_office_code?: string | null;
 };
 export type Review = {
   id: string; school_id: string; badge: string; overall: number;
