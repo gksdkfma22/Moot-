@@ -5,8 +5,8 @@ export function Legal({ title, children }: { title: string; children: React.Reac
     <div className="inner">
       <MobileHeader title={title} />
       <article className="legal">
-        <p className="draft">초안이에요. 운영 주체, 연락처, 시행일을 채우고 법무 검토를 마친 뒤 출시해야 해요.</p>
         {children}
+        <p className="hint" style={{ marginTop: 32 }}>운영: 포시즌(4season) · 사업자등록번호 756-17-00358<br />문의: gksdkfma22@gmail.com · 시행일 2026년 12월 20일</p>
       </article>
     </div>
   );
