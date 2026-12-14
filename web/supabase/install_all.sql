@@ -9,7 +9,6 @@
 --  * 지역(regions)·광장(plazas) 단위로 나눠 전국 확장이 가능하게 한다.
 --  * is_sample = true 인 행은 개발용 임시 데이터다. 운영 DB에는 넣지 않는다.
 
-create extension if not exists pgcrypto;
 
 -- ───────────────────────── 기본 데이터 ─────────────────────────
 create table public.regions (
@@ -714,14 +713,14 @@ end $$;
 -- 차단 목록은 상대를 알 수 없는 키로만 보여준다
 create or replace function public.my_blocks() returns table(block_key text, created_at timestamptz)
 language sql stable security definer set search_path = public as $$
-  select encode(digest(blocker_id::text || ':' || blocked_id::text, 'sha256'), 'hex'), created_at
+  select encode(sha256(convert_to(blocker_id::text || ':' || blocked_id::text, 'UTF8')), 'hex'), created_at
     from user_blocks where blocker_id = auth.uid() order by created_at desc
 $$;
 
 create or replace function public.unblock(p_key text) returns void
 language sql security definer set search_path = public as $$
   delete from user_blocks where blocker_id = auth.uid()
-     and encode(digest(blocker_id::text || ':' || blocked_id::text, 'sha256'), 'hex') = p_key
+     and encode(sha256(convert_to(blocker_id::text || ':' || blocked_id::text, 'UTF8')), 'hex') = p_key
 $$;
 
 -- ───────────────────────── 인증 · 리뷰 ─────────────────────────

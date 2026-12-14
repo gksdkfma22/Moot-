@@ -5,7 +5,6 @@
 --  * 지역(regions)·광장(plazas) 단위로 나눠 전국 확장이 가능하게 한다.
 --  * is_sample = true 인 행은 개발용 임시 데이터다. 운영 DB에는 넣지 않는다.
 
-create extension if not exists pgcrypto;
 
 -- ───────────────────────── 기본 데이터 ─────────────────────────
 create table public.regions (
