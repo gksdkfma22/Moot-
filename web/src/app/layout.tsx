@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://www.mootschool.com"),
   title: { default: "MOOT · 우리 아이의 학교생활, 함께 나눠요", template: "%s · MOOT" },
   description: "천안·아산 학부모가 익명으로 학교 정보를 묻고 나누는 커뮤니티",
-  openGraph: { siteName: "MOOT", locale: "ko_KR", type: "website" },
+  openGraph: { siteName: "MOOT", locale: "ko_KR", type: "website", url: "/" },
   // 구글 서치 콘솔·네이버 서치어드바이저 사이트 소유 확인용(공개 값)
   verification: { google: "vaUxog_wodr1YYY0fPK2wxirV-7TDLbfGChZ7Yb1wJc", other: { "naver-site-verification": "e0db081eca932ce21ee880e04928f297828a15b8" } },
 };
