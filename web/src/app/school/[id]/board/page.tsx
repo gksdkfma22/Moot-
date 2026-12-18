@@ -1,3 +1,4 @@
+import { Empty } from "@/components/Brand";
 import Link from "next/link";
 import { db, getSchool } from "@/lib/data";
 import type { Post } from "@/lib/types";
@@ -40,9 +41,8 @@ export default async function Board({ params, searchParams }: { params: Promise<
         {posts.map((p) => <PostRow key={p.id} p={p} showSchool={false} />)}
       </div>
       {posts.length === 0 && (
-        <div className="card" style={{ textAlign: "center" }}>
-          <p style={{ margin: "6px 0 12px" }}>{cat ? "이 카테고리에는 아직 글이 없어요." : `${s.name} 이야기가 아직 없어요.`}<br /><span className="hint">궁금한 걸 먼저 물어보면 이 학교 학부모가 답해 줄 거예요.</span></p>
-          <Link className="btn" href={`/write?kind=question&school=${id}${cat ? `&cat=${cat}` : ""}`}>이 학교에 대해 질문하기</Link>
+        <div className="card">
+          <Empty title={cat ? "이 카테고리에는 아직 글이 없어요" : `${s.name} 이야기가 아직 없어요`} pose="hi" action={<Link className="btn" href={`/write?kind=question&school=${id}${cat ? `&cat=${cat}` : ""}`}>이 학교에 대해 질문하기</Link>}>궁금한 걸 먼저 물어보면 이 학교 학부모가 답해 줄 거예요.</Empty>
         </div>
       )}
       <Link className="fab" href={`/write?school=${id}${cat ? `&cat=${cat}` : ""}`} aria-label="글쓰기"><IPen /></Link>

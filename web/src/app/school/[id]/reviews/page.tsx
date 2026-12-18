@@ -1,3 +1,4 @@
+import { Empty } from "@/components/Brand";
 import Link from "next/link";
 import { db, getMe, getReviewSummary, getSchool } from "@/lib/data";
 import type { Review } from "@/lib/types";
@@ -54,7 +55,7 @@ export default async function Reviews({ params, searchParams }: { params: Promis
         <div style={{ marginTop: 14 }}>{cta}</div>
       </div>
       {view === "all" && reviews.map((r) => <ReviewCard key={r.id} r={r} loggedIn={!!me} />)}
-      {view === "all" && me && reviews.length === 0 && <p className="empty">아직 남겨진 리뷰가 없어요.</p>}
+      {view === "all" && me && reviews.length === 0 && <Empty title="아직 남겨진 리뷰가 없어요" pose="think">이 학교에 자녀를 보내고 있다면 첫 리뷰를 남겨 주세요.</Empty>}
     </>
   );
 }

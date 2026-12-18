@@ -1,6 +1,7 @@
 "use client";
 import { useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { Logo, Mascot } from "@/components/Brand";
 
 export function LoginForm({ next, kakao, failed }: { next: string; kakao: boolean; failed: boolean }) {
   const [email, setEmail] = useState("");
@@ -17,7 +18,7 @@ export function LoginForm({ next, kakao, failed }: { next: string; kakao: boolea
   });
   return (
     <div className="formcard">
-      <div className="wm" style={{ fontSize: 34, color: "var(--navyInk)", margin: "8px 0 6px" }}>MOOT</div>
+      <div className="loginbrand"><Mascot size={84} pose="hi" /><Logo height={34} /></div>
       <p className="hint" style={{ marginTop: 0 }}>이름 없이, 자유롭게. 가입하면 바로 질문하고 답할 수 있어요.<br />실명, 전화번호, 자녀 정보는 받지 않아요. 이메일은 로그인에만 쓰고 다른 이용자에게 보이지 않아요.</p>
       {!sent ? (
         <form onSubmit={(e) => { e.preventDefault(); send(); }}>

@@ -9,12 +9,15 @@ import { SideNav, TabBar } from "@/components/Nav";
 import { IBell, ISearch, IUser } from "@/components/Icons";
 import { Rail } from "@/components/Rail";
 import { badgeLabel } from "@/lib/labels";
+import { Logo, Mascot, MascotDefs } from "@/components/Brand";
 
 export const metadata: Metadata = {
-  title: { default: "MOOT · 이름 없이, 자유롭게.", template: "%s · MOOT" },
+  metadataBase: new URL("https://www.mootschool.com"),
+  title: { default: "MOOT · 우리 아이의 학교생활, 함께 나눠요", template: "%s · MOOT" },
   description: "천안·아산 학부모가 익명으로 학교 정보를 묻고 나누는 커뮤니티",
+  openGraph: { siteName: "MOOT", locale: "ko_KR", type: "website" },
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#1f3a70" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#663fcb" };
 
 const OPEN_PATHS = ["/onboarding", "/login", "/auth", "/terms", "/privacy", "/policy"];
 
@@ -32,10 +35,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
       </head>
       <body>
+        <MascotDefs />
         <ToastProvider>
           <div className="shell">
             <header className="dtop">
-              <Link className="wm" href="/">MOOT</Link>
+              <Link className="wm" href="/" aria-label="MOOT 홈"><Logo height={30} /></Link>
               <form action="/find" role="search">
                 <div className="sbox"><input name="q" type="search" placeholder="학교 이름을 검색해보세요" autoComplete="off" aria-label="학교 이름 검색" /><button aria-label="검색"><ISearch size={18} /></button></div>
               </form>
@@ -49,8 +53,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <aside className="dside" aria-label="메뉴">
               <SideNav />
               <div className="cta">
-                학교 인증하고<br />리뷰를 남겨 보세요
-                {top ? <p style={{ margin: "8px 0 0", fontWeight: 400, color: "#d6def0" }}>인증 완료</p> : pending ? <p style={{ margin: "8px 0 0", fontWeight: 400, color: "#d6def0" }}>검토 중이에요</p> : <Link className="btn" href={me ? "/me/verify" : "/login?next=/me/verify"}>인증 신청하기</Link>}
+                <span className="mascot"><Mascot size={64} pose="hi" /></span>
+                <span>학교 인증하고<br />리뷰를 남겨 보세요</span>
+                {top ? <p style={{ margin: "8px 0 0", fontWeight: 400, color: "#e9e1ff" }}>인증 완료</p> : pending ? <p style={{ margin: "8px 0 0", fontWeight: 400, color: "#e9e1ff" }}>검토 중이에요</p> : <Link className="btn" href={me ? "/me/verify" : "/login?next=/me/verify"}>인증 신청하기</Link>}
               </div>
               <div className="fl">
                 <span><Link href="/terms">이용약관</Link> · <Link href="/privacy">개인정보처리방침</Link> · <Link href="/policy">운영정책</Link></span>

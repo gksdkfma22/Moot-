@@ -1,3 +1,4 @@
+import { Empty } from "@/components/Brand";
 import Link from "next/link";
 import { db, getMe, getReviewSummary, getSchool } from "@/lib/data";
 import type { Post } from "@/lib/types";
@@ -63,7 +64,7 @@ export default async function Overview({ params }: { params: Promise<{ id: strin
       <div className="card">
         <div className="ch"><h3>{posts?.length ? "최근 게시글" : "근처 학교 이야기"}</h3><Link href={`/school/${id}/board`}>게시판</Link></div>
         {(posts?.length ? (posts as Post[]) : near).map((p) => <PostRow key={p.id} p={p} />)}
-        {!posts?.length && !near.length && <p className="hint" style={{ margin: "0 0 10px" }}>아직 이 학교 이야기가 없어요.</p>}
+        {!posts?.length && !near.length && <Empty title="아직 이 학교 이야기가 없어요" pose="hi">첫 질문을 남기면 이 학교 학부모가 답해 줄 거예요.</Empty>}
         <Link className="btn w g" style={{ marginTop: 8 }} href={`/write?kind=question&school=${id}`}>이 학교에 대해 질문하기</Link>
       </div>
     </>

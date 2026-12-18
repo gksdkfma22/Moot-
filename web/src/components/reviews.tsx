@@ -37,7 +37,7 @@ export function ItemRatios({ items }: { items: Record<string, Counts> }) {
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14, marginBottom: 4 }}><b style={{ fontWeight: 600 }}>{l}</b><span className="hint">{CHOICES.map(([ck, cl]) => `${cl} ${c[ck as keyof Counts]}`).join(" · ")}</span></div>
             <div className="trk" style={{ display: "flex", height: 8 }} aria-hidden="true">
               <i style={{ width: `${(c.good / n) * 100}%`, borderRadius: 0 }} />
-              <i style={{ width: `${(c.ok / n) * 100}%`, background: "#8fa6d1", borderRadius: 0 }} />
+              <i style={{ width: `${(c.ok / n) * 100}%`, background: "#b9a6ee", borderRadius: 0 }} />
               <i style={{ width: `${(c.bad / n) * 100}%`, background: "var(--red)", borderRadius: 0 }} />
             </div>
           </div>

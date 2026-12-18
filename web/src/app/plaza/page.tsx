@@ -1,3 +1,4 @@
+import { Empty } from "@/components/Brand";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { db, getRegions } from "@/lib/data";
@@ -38,9 +39,8 @@ export default async function Plaza({ searchParams }: { searchParams: Promise<Re
       ))}
       <div className="list">{posts.map((p) => <PostRow key={p.id} p={p} />)}</div>
       {posts.length === 0 && (
-        <div className="card" style={{ textAlign: "center" }}>
-          <p style={{ margin: "6px 0 12px" }}>{filtered ? "조건에 맞는 글이 없어요." : "광장의 첫 질문을 남겨 보세요."}<br /><span className="hint">예: 서북구 중학교 배정은 어떻게 되나요? / ○○초 돌봄교실 분위기 어떤가요?</span></p>
-          <Link className="btn" href="/write?kind=question">질문하기</Link>
+        <div className="card">
+          <Empty title={filtered ? "조건에 맞는 글이 없어요" : "광장의 첫 질문을 남겨 보세요"} pose="hi" action={<Link className="btn" href="/write?kind=question">질문하기</Link>}>예: 서북구 중학교 배정은 어떻게 되나요? / ○○초 돌봄교실 분위기 어떤가요?</Empty>
         </div>
       )}
       <Link className="fab" href="/write" aria-label="글쓰기"><IPen /></Link>

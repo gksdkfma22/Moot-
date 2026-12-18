@@ -1,3 +1,4 @@
+import { Empty } from "@/components/Brand";
 import Link from "next/link";
 import { db, getMe } from "@/lib/data";
 import { MobileHeader } from "@/components/bits";
@@ -26,7 +27,7 @@ export default async function Alerts() {
           <span><span style={{ fontSize: 14 }}>{a.text}</span><small>{when(a.created_at)}</small></span>
         </Link>
       ))}
-      {list.length === 0 && <p className="empty">아직 알림이 없어요. 질문을 올리면 답변이 달릴 때 알려 드려요.</p>}
+      {list.length === 0 && <Empty title="아직 알림이 없어요" pose="megaphone">질문을 올리면 답변이 달릴 때 알려 드려요.</Empty>}
     </div>
   );
 }

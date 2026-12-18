@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { db, getMe, getRegions } from "@/lib/data";
 import type { Post, School } from "@/lib/types";
-import { Emblem, People } from "@/components/Art";
+import { Emblem } from "@/components/Art";
+import { Empty, Logo, Mascot } from "@/components/Brand";
 import { IBell, ISearch } from "@/components/Icons";
 import { PostRowCompact } from "@/components/bits";
 import { daysAgo, LEVEL } from "@/lib/labels";
@@ -64,7 +65,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
   const Waiting = (
     <div className="card">
       <div className="ch"><h3>답변을 기다리는 질문</h3><Link href="/plaza?wait=1">더보기</Link></div>
-      {waiting.length ? waiting.map((p) => <PostRowCompact key={p.id} p={p} />) : <p className="hint" style={{ margin: "0 0 10px" }}>지금은 답변을 기다리는 질문이 없어요. 궁금한 걸 먼저 물어보세요.</p>}
+      {waiting.length ? waiting.map((p) => <PostRowCompact key={p.id} p={p} />) : <Empty title="답변을 기다리는 질문이 없어요" pose="hi">궁금한 게 있다면 먼저 물어보세요. 이웃 학부모가 답해 줄 거예요.</Empty>}
       <Link className="btn w g" href="/write?kind=question" style={{ marginTop: 8 }}>천안·아산 학부모에게 질문하기</Link>
     </div>
   );
@@ -81,8 +82,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
       <div className="m-only">
         <section className="mhero">
           <Link className="ib bell" href="/alerts" aria-label="알림" style={{ color: "#fff" }}><IBell />{me && me.unread > 0 ? <i className="dot" /> : null}</Link>
-          <div className="wm" style={{ fontSize: 52, margin: "34px 0 10px" }}>MOOT</div>
-          <p>이름 없이, 자유롭게.</p>
+          <i className="bub" style={{ width: 120, height: 120, left: -40, top: 60 }} /><i className="bub" style={{ width: 60, height: 60, right: 40, top: 24 }} />
+          <div className="logo"><Logo height={52} face="#6a45d0" /></div>
+          <span className="eyebrow">천안·아산 학부모 커뮤니티</span>
+          <p>우리 아이의 학교생활, MOOT에서 함께 나눠요</p>
+          <span className="mascot"><Mascot size={70} pose="hi" /></span>
           <form action="/find" role="search"><div className="sbox"><input name="q" type="search" placeholder="학교 이름을 검색해보세요" aria-label="학교 이름 검색" /><button aria-label="검색"><ISearch /></button></div></form>
         </section>
         {hot.length > 0 ? (
@@ -102,11 +106,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
       <div className="d-only">
         <section className="dhero">
           <div>
-            <h1>이름 없이,<br />자유롭게.</h1>
-            <p>실제 학부모들의 솔직한 이야기로<br />내 아이의 학교를 더 현명하게 선택하세요.</p>
+            <span className="eyebrow">천안·아산 학부모 커뮤니티</span>
+            <h1>우리 아이의 학교생활,<br /><em>MOOT</em>에서 함께 나눠요</h1>
+            <p>이름 없이, 자유롭게. 실제 학부모들의 솔직한 이야기로<br />내 아이의 학교를 더 현명하게 선택하세요.</p>
             <form action="/find" role="search"><div className="sbox dark"><input name="q" type="search" placeholder="학교 이름을 검색해보세요" aria-label="학교 이름 검색" /><button aria-label="검색"><ISearch /></button></div></form>
           </div>
-          <div className="art2"><People /></div>
+          <div className="art2">
+            <span className="bubble" style={{ left: 0, top: 18 }}>불당중 분위기 어때요?</span>
+            <span className="bubble" style={{ right: 0, top: 70 }}>급식 메뉴 공유해요 🍚</span>
+            <Mascot size={200} pose="megaphone" label="MOOT 마스코트" />
+          </div>
         </section>
         <div className="dgrid">
           {Waiting}

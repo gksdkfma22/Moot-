@@ -36,7 +36,7 @@ const check = (name, cond, extra = '') => { if (!cond) fails++; console.log((con
 
   console.log('— 비회원');
   const g = await ctx();
-  await g.goto(BASE); check('홈 열림', (await text(g)).includes('이름 없이, 자유롭게.')); await sw(g, '홈'); await g.screenshot({ path: 'g-home.png' });
+  await g.goto(BASE); check('홈 열림', (await text(g)).includes('MOOT에서 함께 나눠요')); await sw(g, '홈'); await g.screenshot({ path: 'g-home.png' });
   await g.goto(BASE + '/find?q=다온'); check('학교 검색', (await text(g)).includes('다온중학교') && (await text(g)).includes('검색 결과 1개'));
   await g.goto(BASE + '/find?level=hi'); check('학교급 필터', (await g.$$('.scard')).length === 4, String((await g.$$('.scard')).length));
   await g.goto(BASE + '/school/' + daon); check('학교 개요', (await text(g)).includes('다온중학교') && (await text(g)).includes('학생 수')); await sw(g, '학교 개요'); await g.screenshot({ path: 'g-school.png' });

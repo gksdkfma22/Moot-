@@ -1,3 +1,4 @@
+import { Empty } from "@/components/Brand";
 import type { Metadata } from "next";
 import { db, getMe, getRegions } from "@/lib/data";
 import type { School } from "@/lib/types";
@@ -35,7 +36,7 @@ export default async function Find({ searchParams }: { searchParams: Promise<Rec
       <FindFilters regions={regions} />
       <p className="lbl">{error ? "학교 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요." : `검색 결과 ${count ?? 0}개`}</p>
       {schools.map((s) => <SchoolCard key={s.id} s={s} heart={<InterestHeart schoolId={s.id} on={s.is_interest} loggedIn={!!me} />} />)}
-      {!error && schools.length === 0 && <p className="empty">조건에 맞는 학교가 없어요. 검색어나 조건을 바꿔 보세요.</p>}
+      {!error && schools.length === 0 && <Empty title="조건에 맞는 학교가 없어요" pose="think">검색어나 조건을 바꿔 보세요.</Empty>}
       {(count ?? 0) > LIMIT && <p className="empty">결과가 많아요. 지역이나 학교급을 골라 좁혀 보세요.</p>}
       {schools.length > 0 && <p className="hint" style={{ padding: "4px 16px 16px" }}>학교 기본 정보 출처: {schools[0].data_source === "NEIS" ? "나이스 교육정보 개방 포털" : "예시 데이터"} · {schools[0].data_as_of} 기준</p>}
     </div>
